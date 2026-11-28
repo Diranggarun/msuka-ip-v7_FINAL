@@ -1,0 +1,2935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MSUkaIP – Admin Dashboard</title>
+  <!-- Home-screen install. Without a manifest and an apple-touch-icon the
+       installed app gets a blank placeholder tile, which is what phones were
+       showing. theme-color paints the Android status bar maroon so the app
+       does not sit under a white strip. -->
+  <link rel="manifest" href="/manifest.webmanifest"/>
+  <meta name="theme-color" content="#721922"/>
+  <!-- Gold MSUkaIP app icon on every browser tab; the admin home-screen icon is gold too. -->
+  <link rel="icon" type="image/png" sizes="64x64" href="/tab-icon-64.png"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="/tab-icon-192.png"/>
+  <link rel="apple-touch-icon" sizes="180x180" href="/admin-icon-180.png"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="MSUkaIP"/>
+<link href="/fonts/google-fonts.css" rel="stylesheet"/>
+<style>
+:root{
+  /* ── MSU Main Campus palette ─────────────────────────────────────────────
+     The seven brand colours. Everything else on this page points at these.
+     -rgb copies exist so translucent shades can be written as
+     rgba(var(--primary-rgb),.12) and still come from the palette. */
+  --primary:#721922; --primary-dark:#5A1219; --white:#FFFFFF;
+  --accent:#E8A030; --accent-dark:#C9861F;
+  --text:#2B2B2B; --bg-alt:#F8F4F4;
+  --primary-rgb:114,25,34; --primary-dark-rgb:90,18,25; --accent-rgb:232,160,48; --bg-alt-rgb:248,244,244;
+  /* Older token names, kept so existing rules need no edits. */
+  --maroon:var(--primary);--maroon-dark:var(--primary-dark);--maroon-light:var(--primary);
+  --maroon-soft:var(--bg-alt);--gold:var(--accent);--gold-bright:var(--accent);
+  --gold-dark:var(--accent-dark);--gold-soft:#FDF3E3;
+  --white:#fff;--off-white:var(--bg-alt);
+  --gray-100:#F1ECEC;--gray-200:#E2DADA;
+  /* --text-light darkened from #9a8a7a (3.35:1, below the WCAG AA 4.5:1 floor) */
+  --text-dark:var(--text);--text-mid:#4A4A4A;--text-light:#6B6B6B;
+  --shadow-sm:0 2px 8px rgba(var(--primary-rgb),.12);
+  --shadow-md:0 4px 20px rgba(var(--primary-rgb),.18);
+  --shadow-lg:0 8px 40px rgba(var(--primary-rgb),.25);
+  /* Motion / spacing / radius tokens — shared design system, see DESIGN.md */
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-drawer:cubic-bezier(.32,.72,0,1); --ease-overshoot:cubic-bezier(.34,1.56,.64,1);
+  --dur-fast:.12s; --dur-base:.18s; --dur-slow:.32s;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-6:24px; --sp-8:32px; --sp-12:48px;
+  --r-sm:8px; --r-md:12px; --r-lg:18px; --r-xl:22px;
+  /* ── Chrome / paper surfaces — shared with the chat restyle (index.html) ────
+     "Chrome" is the dark maroon glass used for navigation furniture (the rail):
+     light --ink text sits on it. "Paper" is the aged cream reading surface used
+     for content the user actually reads (cards, tables): dark --text-* stays on
+     it. Keeping those two pairings intact is what makes the language portable
+     without inverting any text/background relationship. */
+  --chrome:rgba(var(--primary-rgb),.95); --chrome-deep:rgba(var(--primary-dark-rgb),.97);
+  --chrome-edge:rgba(var(--accent-rgb),.22); --chrome-hover:rgba(var(--accent-rgb),.10);
+  --chrome-hi:rgba(var(--accent-rgb),.18);
+  --ink:var(--white); --ink-mut:#F3DFE1;
+  --paper:var(--white); --paper-line:rgba(var(--primary-rgb),.10); --paper-veil:rgba(var(--bg-alt-rgb),.985);
+  --card-line:rgba(var(--accent-rgb),.12); --card-lift:0 1px 2px rgba(0,0,0,.22);
+  --role-faculty:#F0B45C; --role-student:#5FD3A0;
+  /* Paper grain — same tile as index.html so all three pages share one texture.
+     Inline SVG: no HTTP request, no image file, works on an offline LAN. */
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.42 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+/* The dashboard read too small: 43 of its font sizes sat under 12px, and the
+   table text was 13.8px. Everything here is expressed in rem, so raising the
+   root scales the whole page in one place instead of editing 40-odd values and
+   hoping they stay in proportion. 16 -> 18px is +12.5%.
+
+   Phones keep 16px: the layout is already single-column with a bottom tab bar
+   there, and 12.5% more type is what pushes a table into its scroll container.
+   This is a desktop tool being made readable across a room, not a phone one. */
+html{font-size:18px;}
+@media (max-width:768px){ html{font-size:16px;} }
+body{font-family:'Nunito',sans-serif;min-height:100vh;background:linear-gradient(135deg,var(--bg-alt) 0%,var(--bg-alt) 30%,var(--bg-alt) 60%,var(--bg-alt) 100%) fixed;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 600px at 8% 0%,rgba(var(--accent-rgb),.18),transparent 65%),radial-gradient(700px 500px at 95% 100%,rgba(var(--primary-rgb),.12),transparent 65%),radial-gradient(500px 400px at 50% 45%,rgba(255,255,255,.25),transparent 70%);z-index:0;}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.32;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");}
+
+/* ── Accessibility & touch baseline (see index.html for the full rationale) ── */
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
+}
+button,.tab{touch-action:manipulation;}
+@media (max-width:768px){ button,.tab{min-height:44px;} }
+
+/* ── Glassmorphism for admin surfaces — warm cream tint, soft inset highlight ── */
+.admin-main,#app{position:relative;z-index:1;}
+.admin-rail{background:linear-gradient(180deg,rgba(var(--primary-dark-rgb),.92),rgba(var(--primary-rgb),.88) 50%,rgba(var(--primary-dark-rgb),.92))!important;backdrop-filter:blur(12px) saturate(140%);-webkit-backdrop-filter:blur(12px) saturate(140%);border-right:1px solid rgba(var(--accent-rgb),.15)!important;box-shadow:2px 0 12px rgba(var(--primary-rgb),.25);}
+/* Chrome, like the rail — the top bar is navigation furniture, not content. */
+.topbar{background-image:var(--grain),linear-gradient(135deg,var(--chrome-deep),var(--chrome))!important;background-repeat:repeat,no-repeat;background-size:160px 160px,auto;background-blend-mode:overlay,normal;backdrop-filter:blur(14px) saturate(130%);-webkit-backdrop-filter:blur(14px) saturate(130%);border-bottom:1px solid var(--chrome-edge);color:var(--ink);z-index:60;}
+/* z-index is load-bearing, not cosmetic. .topbar carries a backdrop-filter,
+   and backdrop-filter creates a stacking context — so the notification
+   popover's own z-index:900 only ranks it INSIDE the bar. Without an explicit
+   z-index here the whole bar sits at auto, and the KPI tiles further down the
+   document painted straight over the open panel. The panel was there and
+   measurable the whole time; only the screenshot showed it buried. */
+.card,.stat-card{background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(var(--bg-alt-rgb),.72))!important;backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,.55)!important;box-shadow:0 8px 30px rgba(var(--primary-dark-rgb),.10),inset 0 1px 0 rgba(255,255,255,.6)!important;border-radius:18px!important;}
+.tabs{background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(var(--bg-alt-rgb),.72))!important;backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(255,255,255,.55)!important;border-radius:14px!important;box-shadow:0 4px 16px rgba(var(--primary-dark-rgb),.08)!important;}
+
+/* ── Paper grain on the card surfaces ────────────────────────────────────────
+   Composited into the background rather than floated over the cards, so the
+   texture sits under the content and never over table text. !important is
+   required because the `background` shorthand above sets background-image,
+   -repeat and -size to their initial values with !important. */
+/* Paper surface — the aged cream the chat uses for its reading area, so admin
+   content reads on the same material. Dark --text-* stays on it, unchanged. */
+.card,.tabs{
+  /* !important: the `background:` shorthand above is itself !important and
+     resets background-color to transparent, so the paper never lands. */
+  background-color:var(--paper)!important;
+  background-image:var(--grain),linear-gradient(160deg,rgba(255,255,255,.55),rgba(var(--bg-alt-rgb),.35))!important;
+  background-repeat:repeat,no-repeat!important;
+  background-size:160px 160px,auto!important;
+  background-blend-mode:soft-light,normal;
+  border-color:var(--paper-line)!important;
+}
+/* stat cards get the grain too, but layered over their semantic tone tint (see
+   the .stat-card rule below) — kept out of the shared rule so the tint shows. */
+.stat-card{
+  /* MSU restyle: white status card with a thin gold top border. */
+  background-color:var(--white)!important;
+  background-image:none!important;
+  border-top:3px solid var(--accent)!important;
+}
+/* Chrome surface — same recipe as the chat's icon-rail so the two pages read
+   as one product. Light --ink text on dark maroon glass. */
+.admin-rail{
+  background-color:transparent;
+  background-image:var(--grain),linear-gradient(180deg,var(--chrome),var(--chrome-deep))!important;
+  background-repeat:repeat,no-repeat!important;
+  background-size:160px 160px,auto!important;
+  /* overlay, not soft-light — soft-light is invisible on the dark maroon */
+  background-blend-mode:overlay,normal;
+  backdrop-filter:blur(14px) saturate(130%);
+  -webkit-backdrop-filter:blur(14px) saturate(130%);
+  color:var(--ink);
+}
+
+/* Admin login: deep maroon with ONE set of thin gold rings centred on the card
+   (the card is flex-centred, so "center" lands behind it) and a warm glow under
+   it. Gradients only — no image file, nothing fetched, works offline. Background
+   layers never widen the page, so the rings cannot cause sideways scroll. On a
+   screen short enough to scroll, the rings stay put while the card moves. */
+#auth-screen{display:flex;align-items:center;justify-content:center;height:100vh;height:100dvh;padding:clamp(20px,4vw,48px);background:repeating-radial-gradient(circle at 50% 50%,transparent 0 51px,rgba(var(--accent-rgb),.16) 51px 52px),radial-gradient(420px 360px at 50% 50%,rgba(var(--accent-rgb),.22),transparent 70%),var(--primary);position:relative;overflow-x:hidden;overflow-y:auto;}
+/* Edge vignette — also fades the outer rings so only the central dozen read. */
+#auth-screen::before{content:'';position:absolute;inset:0;z-index:0;background:radial-gradient(1100px 700px at 50% 45%,transparent 30%,rgba(var(--primary-dark-rgb),.85));pointer-events:none;}
+/* Deeper login maroon (#3C0008), restated here exactly as index.html does; the
+   dashboard behind it keeps #721922. --auth-card-hi/-lo are the card's own warm
+   maroon, lighter at the top so it reads as lit from above. */
+#auth-screen{--primary:#3C0008;--primary-dark:#2A0005;--primary-rgb:60,0,8;--primary-dark-rgb:42,0,5;
+  --maroon:var(--primary);--maroon-dark:var(--primary-dark);--maroon-light:#5C0A16;
+  --auth-card-hi:#6A1420;--auth-card-lo:#3E0610;
+  --shadow-sm:0 2px 8px rgba(0,0,0,.25);--shadow-md:0 4px 20px rgba(0,0,0,.32);}
+/* Opaque card, so no backdrop-filter. Gold hairline + gold halo + deep drop
+   shadow. width:min(400px,100%) so it never overflows a phone. */
+.auth-card{background:linear-gradient(180deg,var(--auth-card-hi),var(--auth-card-lo));border:1px solid var(--gold);border-radius:20px;width:min(400px,100%);max-height:92vh;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 0 24px rgba(var(--accent-rgb),.35),0 0 64px rgba(var(--accent-rgb),.14),0 26px 60px -14px rgba(0,0,0,.6);overflow-y:auto;overflow-x:hidden;position:relative;z-index:2;animation:cardIn .6s both var(--ease-overshoot);}
+@keyframes cardIn{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:none}}
+.auth-logo-bar{background:transparent;padding:1.8rem 1.5rem 1.4rem;text-align:center;position:relative;overflow:hidden;}
+.auth-logo-bar::before{content:'';position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:200px;height:200px;border-radius:50%;background:rgba(var(--accent-rgb),.06);}
+.auth-logo-bar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.6;}
+.auth-logo-bar img{width:90px;height:90px;object-fit:contain;filter:drop-shadow(0 4px 16px rgba(0,0,0,.5));display:block;margin:0 auto .75rem;position:relative;z-index:1;}
+/* The stacked MSUkaIP logo carries the wordmark; the h1 below only says "Admin Portal". */
+.auth-logo-bar .auth-logo{width:auto;height:176px;margin:0 auto .8rem;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35));}
+/* The three sub-lines share one cream Cinzel, as in the mockup.
+   --gold-soft is ~11:1 on the card top and ~15:1 at the bottom (floor is 4.5:1). */
+.auth-sub,.auth-sub2,.auth-sub3{font-family:'Cinzel',serif;color:var(--gold-soft);font-size:.64rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-top:2px;position:relative;z-index:1;}
+.auth-sub{margin-top:6px;}
+.auth-logo-bar h1{font-family:'Cinzel',serif;font-size:1.45rem;font-weight:700;color:var(--gold-bright);letter-spacing:.1em;text-shadow:0 2px 10px rgba(0,0,0,.4);position:relative;z-index:1;}
+.auth-logo-bar p{color:rgba(255,255,255,.6);font-size:.72rem;margin-top:4px;letter-spacing:.04em;position:relative;z-index:1;}
+.auth-form{padding:1.6rem 1.8rem 1.8rem;background:transparent;}
+.auth-form label{display:block;font-size:.72rem;font-weight:800;color:var(--gold-bright);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em;text-shadow:0 1px 2px rgba(0,0,0,.4);}
+/* Fields are a darker well than the card, so they read as "type here". */
+.auth-form input{width:100%;padding:.68rem .9rem;border:1px solid rgba(var(--accent-rgb),.35);border-radius:10px;font-size:.9rem;margin-bottom:.85rem;outline:none;font-family:'Nunito',sans-serif;color:#fff;background:rgba(var(--primary-dark-rgb),.6);transition:border-color .2s,background .2s,box-shadow .2s;}
+.auth-form input::placeholder{color:rgba(255,255,255,.6);}
+.auth-form input:focus{border-color:var(--gold);background:rgba(var(--primary-dark-rgb),.8);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.3);}
+/* One leading icon per field; pointer-events:none so a click lands on the input. */
+.auth-form .field-wrap{position:relative;margin-bottom:.85rem;}
+.auth-form .field-wrap input{margin-bottom:0;padding-left:2.5rem;}
+.auth-form .field-icon{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);width:17px;height:17px;color:rgba(var(--accent-rgb),.75);pointer-events:none;transition:color .2s;}
+.auth-form .field-wrap:focus-within .field-icon{color:var(--gold);}
+.auth-form .pw-wrap input{padding-right:2.6rem;}
+.auth-form .pw-toggle{position:absolute;top:50%;right:.5rem;transform:translateY(-50%);background:transparent;border:none;padding:6px;cursor:pointer;color:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;border-radius:6px;transition:color .2s,background .2s;}
+.auth-form .pw-toggle:hover{color:var(--gold-bright);background:rgba(255,255,255,.1);}
+.auth-form .pw-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+.auth-form .pw-toggle svg{width:18px;height:18px;display:block;}
+.auth-form .pw-toggle .icon-eye-off{display:none;}
+.auth-form .pw-toggle.is-visible .icon-eye{display:none;}
+.auth-form .pw-toggle.is-visible .icon-eye-off{display:block;}
+/* Gold bar, darker at the ends, with a white sheen on the top half. Label is
+   --primary-dark (#2A0005): 6.3:1 on the darkest gold, 8.6:1 at the centre. */
+/* Transparent with a gold outline at rest; the gold gradient lives on ::before
+   and fades in on hover/focus (gradients can't be transitioned, opacity can). */
+.btn-primary{position:relative;isolation:isolate;overflow:hidden;width:100%;padding:.78rem;display:flex;align-items:center;justify-content:center;gap:11px;background:transparent;color:var(--gold);border:1.5px solid var(--gold);border-radius:10px;font-size:.92rem;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;margin-top:.4rem;transition:transform .18s var(--ease-out),box-shadow .2s,color .25s;letter-spacing:.02em;}
+.btn-primary::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 55%),linear-gradient(90deg,var(--accent-dark),var(--gold-bright) 50%,var(--accent-dark));opacity:0;transition:opacity .25s;}
+.btn-primary:hover,.btn-primary:focus-visible{color:var(--primary-dark);transform:translateY(-1px);box-shadow:0 8px 22px -6px rgba(var(--accent-rgb),.55);}
+.btn-primary:hover::before,.btn-primary:focus-visible::before{opacity:1;}
+.btn-primary:active{transform:scale(.97);transition-duration:.06s;}
+/* Cream outline: the browser default ring is invisible on gold and on maroon. */
+.btn-primary:focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px;}
+/* The arrow sits in a pale glowing disc, the button's one highlight. */
+.btn-arrow{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(var(--accent-rgb),.18);transition:transform .32s var(--ease-out),background .32s,box-shadow .32s;}
+.btn-arrow svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.btn-primary:hover .btn-arrow{transform:translateX(4px);background:rgba(255,255,255,.75);box-shadow:0 0 10px 2px rgba(255,255,255,.45);}
+.btn-primary:focus-visible .btn-arrow{background:rgba(255,255,255,.75);}
+@media (prefers-reduced-motion:reduce){.btn-arrow{transition:none;}.btn-primary:hover .btn-arrow{transform:none;}}
+/* Red text was unreadable on the dark maroon card; same pill as index.html's
+   .amsg.error, hidden while empty. */
+.auth-error{padding:.6rem .9rem;border-radius:8px;font-size:.8rem;margin-top:.7rem;text-align:center;font-weight:700;background:#fde8e8;color:#c0392b;border:1px solid #f5c6c6;}
+.auth-error:empty{display:none;}
+
+#app{display:none;min-height:100vh;}
+#app.open{display:flex;}
+.admin-rail{width:220px;background:linear-gradient(180deg,var(--maroon-dark),var(--maroon));display:flex;flex-direction:column;padding:18px 14px;gap:4px;flex-shrink:0;box-shadow:2px 0 12px rgba(var(--primary-rgb),.25);position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto;}
+.admin-rail::after{content:'';position:absolute;top:0;bottom:0;right:0;width:3px;background:linear-gradient(180deg,transparent,var(--gold),var(--gold-bright),var(--gold),transparent);}
+.admin-rail-logo{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 6px 18px;text-align:center;position:relative;}
+.admin-rail-logo::after{content:'';position:absolute;bottom:6px;left:14px;right:14px;height:1.5px;background:linear-gradient(90deg,transparent,var(--gold),var(--gold-bright),var(--gold),transparent);}
+/* Same logo pair and sizes as index.html's .rail-logo-img/.rail-logo-torch, kept in step deliberately. */
+.admin-rail-logo-img{width:100%;max-width:182px;height:auto;display:block;}
+.admin-rail-logo-torch{display:none;height:60px;width:auto;}
+.admin-rail-logo-text{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:4px;}
+.admin-rail-logo-text .arl-sub{font-family:'Cinzel',serif;font-size:.62rem;color:rgba(255,255,255,.75);font-weight:700;letter-spacing:.12em;text-transform:uppercase;}
+.admin-rail-logo-text .arl-sub2{font-family:'Cinzel',serif;font-size:.62rem;color:var(--gold-bright);font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-top:1px;}
+.admin-rail-logo-text .arl-sub3{font-family:'Cinzel',serif;font-size:.55rem;color:rgba(255,255,255,.6);font-weight:600;letter-spacing:.18em;text-transform:uppercase;margin-top:2px;}
+@media (max-width:1100px){.admin-rail-logo-text{display:none;}.admin-rail-logo-img{display:none;}.admin-rail-logo-torch{display:block;}.admin-rail-logo::after{display:none;}}
+.rail-tab{display:flex;align-items:center;gap:12px;padding:10px 12px;border:none;background:transparent;color:rgba(255,255,255,.7);border-radius:12px;cursor:pointer;font-size:.88rem;font-weight:700;font-family:'Nunito',sans-serif;transition:all .15s;text-align:left;width:100%;position:relative;}
+.rail-tab .ricon{width:22px;height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.rail-tab .ricon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.rail-tab .rlabel{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rail-tab:hover{background:rgba(var(--accent-rgb),.12);color:var(--gold-bright);}
+/* The browser's default dark focus ring is nearly invisible on maroon. */
+.rail-tab:focus-visible,.rail-group-head:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px;}
+.rail-tab.active{background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:var(--maroon-dark);box-shadow:0 4px 14px rgba(var(--accent-rgb),.35);}
+.rail-tab .rail-badge{background:#dc2626;color:#fff;border-radius:10px;font-size:.62rem;padding:2px 7px;display:none;font-weight:800;min-width:22px;text-align:center;}
+.rail-tab.active .rail-badge{background:var(--maroon-dark);color:var(--gold-bright);}
+.rail-spacer{flex:1;}
+/* ── Rail groups: a parent button with its tabs nested under it ──
+   The head is styled like a tab (same icon column, so labels line up) plus a
+   chevron that turns when the group closes. The children sit under a 1px gold
+   guide line dropped from the centre of the parent's icon (12px padding + half
+   the 22px icon = 23px), which is what makes them read as belonging to it. */
+.rail-group-head{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:none;border-radius:12px;background:transparent;
+  color:rgba(255,255,255,.88);font:800 .88rem 'Nunito',sans-serif;text-align:left;cursor:pointer;transition:background .15s,color .15s;}
+.rail-group-head:hover{background:rgba(var(--accent-rgb),.12);color:var(--gold-bright);}
+.rail-group-head .ricon{width:22px;height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.rail-group-head .ricon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.rail-group-head .rlabel{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rail-chev{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:transform .22s cubic-bezier(.25,1,.5,1);}
+.rail-group.closed .rail-chev{transform:rotate(-90deg);}
+/* Collapse: the row animates from 1fr to 0fr, so no height is hard-coded.
+   overflow:clip with a 16px margin keeps the active tab's glow from being cut
+   off; visibility switches only after the slide ends (0s .22s), so closed
+   tabs can't be reached with Tab and their 16px clip margin never shows. */
+.rail-group-items{display:grid;grid-template-rows:1fr;transition:grid-template-rows .22s cubic-bezier(.25,1,.5,1),visibility 0s;}
+.rail-group.closed .rail-group-items{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .22s cubic-bezier(.25,1,.5,1),visibility 0s .22s;}
+.rail-group-inner{min-height:0;overflow:hidden;overflow:clip;overflow-clip-margin:16px;display:flex;flex-direction:column;gap:4px;
+  margin-left:23px;padding:2px 0 6px 8px;border-left:1px solid rgba(var(--accent-rgb),.3);}
+/* A closed group still has to show that something inside needs attention:
+   a red dot (the badges' colour) when any child badge is showing, and a gold
+   tint when the open tab is hidden inside it. */
+.rail-dot{display:none;width:8px;height:8px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 2px var(--maroon-dark);flex-shrink:0;}
+.rail-group.closed:has(.rail-badge[style*="inline-block"]) .rail-dot{display:block;}
+.rail-group.closed:has(.rail-tab.active) .rail-group-head{background:rgba(var(--accent-rgb),.16);color:var(--gold-bright);}
+@media (prefers-reduced-motion:reduce){.rail-chev,.rail-group-items,.rail-group.closed .rail-group-items{transition:none;}}
+@media (max-width:1100px){.admin-rail{width:68px;padding:14px 8px;align-items:center;}.admin-rail-logo span,.rail-tab .rlabel,.rail-tab .rail-badge{display:none;}.rail-tab{justify-content:center;padding:10px;}
+  /* Icon-only rail (and the phone bottom bar below 768px): there is no room
+     for parent labels, so the groups dissolve and every tab sits in the rail
+     directly, exactly as before grouping. display:contents removes the
+     wrapper boxes without removing the tabs inside them. */
+  .rail-group-head{display:none;}
+  .rail-group,.rail-group .rail-group-items,.rail-group.closed .rail-group-items,.rail-group-inner{display:contents;visibility:visible;}}
+/* Collapse toggle: on a wide screen the admin can shrink the rail to the same
+   icon-only rail used below 1100px. Every tab keeps its title= tooltip, so the
+   icons stay identifiable. The rules sit inside min-width:1101px so they never
+   fight the 1100px icon rail or the phone bottom bar; the toggle is hidden there. */
+.rail-toggle{align-self:flex-end;width:32px;height:32px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:none;border-radius:8px;background:transparent;color:rgba(255,255,255,.7);cursor:pointer;transition:background .15s,color .15s;}
+.rail-toggle:hover{background:rgba(var(--accent-rgb),.12);color:var(--gold-bright);}
+.rail-toggle:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px;}
+.rail-toggle svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+@media (max-width:1100px){.rail-toggle{display:none;}}
+@media (min-width:1101px){
+  .admin-rail.collapsed{width:68px;padding:14px 8px;align-items:center;}
+  .admin-rail.collapsed .admin-rail-logo-text,.admin-rail.collapsed .admin-rail-logo::after,.admin-rail.collapsed .rail-tab .rlabel,.admin-rail.collapsed .rail-tab .rail-badge,.admin-rail.collapsed .rail-group-head{display:none;}
+  .admin-rail.collapsed .admin-rail-logo-img{display:none;}
+  .admin-rail.collapsed .admin-rail-logo-torch{display:block;}
+  .admin-rail.collapsed .rail-tab{justify-content:center;padding:10px;}
+  .admin-rail.collapsed .rail-group,.admin-rail.collapsed .rail-group-items,.admin-rail.collapsed .rail-group-inner{display:contents;visibility:visible;}
+  .admin-rail.collapsed .rail-toggle{align-self:center;}
+  .admin-rail.collapsed .rail-toggle svg{transform:rotate(180deg);}}
+.admin-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.topbar{background:linear-gradient(135deg,var(--maroon-dark),var(--maroon));color:#fff;padding:.75rem 1.5rem;display:flex;align-items:center;gap:12px;position:relative;}
+.topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),var(--gold-bright),var(--gold),transparent);}
+
+/* 1150px left ~190px of dead cream either side on a 1650px screen and ~320px
+   at 1920px. A dashboard is scanned, not read line by line, so the prose
+   line-length argument for a narrow column doesn't apply — the width goes to
+   the chart and the tables. Still capped so it can't stretch absurdly on an
+   ultrawide; beyond ~1600px the extra room only pads the gaps.
+
+   width:100% is load-bearing: .admin-main is a flex column, and `margin:0 auto`
+   on a flex item makes it shrink to fit-content and centre, so max-width alone
+   did nothing — the box sized to its contents (1058px) no matter what the cap
+   said. Safe with the global box-sizing:border-box on line 42. */
+.container{width:100%;max-width:1600px;margin:0 auto;padding:1.4rem;}
+
+.stats-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem;gap:1rem;flex-wrap:wrap;}
+.stats-toolbar h2{font-family:'Cinzel',serif;font-size:.95rem;color:var(--maroon-dark);font-weight:800;letter-spacing:.04em;display:inline-flex;align-items:center;gap:8px;}
+.range-toggle{display:inline-flex;background:var(--white);border:1px solid var(--gray-200);border-radius:10px;padding:3px;box-shadow:var(--shadow-sm);gap:2px;}
+.range-toggle button{appearance:none;border:none;background:transparent;padding:.4rem .95rem;border-radius:7px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.78rem;font-weight:800;color:var(--text-light);letter-spacing:.04em;transition:background .15s,color .15s,box-shadow .15s;}
+.range-toggle button:hover{color:var(--maroon);}
+.range-toggle button.active{background:linear-gradient(135deg,var(--maroon),var(--maroon-light));color:var(--gold-bright);box-shadow:0 2px 6px rgba(var(--primary-dark-rgb),.18);}
+/* ── Activity Overview ────────────────────────────────────────────────────────
+   Was five full-width cards stacked vertically — ~600px of near-identical rows,
+   the "repeated card grid" anti-pattern. Now one hero chart carrying the two
+   headline series, with the five metrics as compact tiles beside it: the shape
+   of the data reads first, the exact numbers are one glance away. */
+/* Two columns: the chart takes the free space, the "who" column is a fixed
+   320px so the user rows never stretch into unreadable line lengths. The
+   @media below collapses it to one column on narrow screens. */
+.ov-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;margin-bottom:1.4rem;align-items:stretch;}
+
+/* Chrome surface for the chart — a dark instrument panel against the cream
+   page, so the plotted lines carry the eye instead of the container. */
+.ov-chart{position:relative;overflow:hidden;border-radius:18px;padding:1.1rem 1.2rem 1rem;
+  background-color:var(--chrome);
+  background-image:var(--grain),linear-gradient(160deg,var(--chrome),var(--chrome-deep));
+  background-repeat:repeat,no-repeat;background-size:160px 160px,auto;
+  background-blend-mode:overlay,normal;
+  border:1px solid var(--chrome-edge);color:var(--ink);
+  box-shadow:0 14px 34px -14px rgba(0,0,0,.55);display:flex;flex-direction:column;min-width:0;}
+.ov-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:.2rem;}
+.ov-title{font-family:'Cinzel',serif;font-size:1rem;font-weight:700;color:var(--gold-bright);letter-spacing:.02em;margin:0;}
+.ov-sub{font-size:.72rem;color:var(--ink-mut);margin:2px 0 0;}
+.ov-controls{display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+.ov-legend{display:flex;gap:14px;flex-wrap:wrap;}
+/* The toggle sits on the chart now, so it needs the chrome palette — the cream
+   .range-toggle above is invisible against the dark panel. It still drives the
+   KPI deltas as well as the chart; both are on screen together, so the toggle
+   is never changing a number you cannot see. */
+.ov-chart .range-toggle{background:rgba(255,255,255,.06);border-color:var(--chrome-edge);box-shadow:none;}
+.ov-chart .range-toggle button{color:var(--ink-mut);padding:.32rem .8rem;font-size:.74rem;}
+.ov-chart .range-toggle button:hover{color:var(--ink);background:var(--chrome-hover);}
+.ov-chart .range-toggle button.active{background:var(--gold-dark);color:#2a1500;box-shadow:none;}
+.ov-chart .range-toggle button:focus-visible{outline:2px solid var(--gold-bright);outline-offset:1px;}
+.ov-legend span{display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;color:var(--ink-mut);white-space:nowrap;}
+.ov-legend i{width:9px;height:9px;border-radius:50%;background:var(--c);flex-shrink:0;}
+/* The plotted figure — the one number the panel is really about. */
+.ov-figure{font-family:'Cinzel',serif;font-size:2rem;font-weight:800;line-height:1;color:var(--gold-bright);margin:.55rem 0 .15rem;font-variant-numeric:tabular-nums;}
+.ov-figure-lbl{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-mut);font-weight:800;}
+#main-chart{position:relative;flex:1;min-height:240px;margin-top:.5rem;}
+#main-chart svg{width:100%;height:100%;display:block;overflow:visible;}
+/* Floating value callout, like a tooltip pinned to the latest point. */
+#main-chart .mc-badge{position:absolute;transform:translate(-50%,-120%);background:var(--gold);color:var(--primary-dark);
+  font-weight:800;font-size:.72rem;padding:3px 9px;border-radius:8px;white-space:nowrap;pointer-events:none;
+  box-shadow:0 6px 16px rgba(0,0,0,.4);}
+#main-chart .mc-badge::after{content:'';position:absolute;left:50%;bottom:-4px;transform:translateX(-50%) rotate(45deg);width:8px;height:8px;background:var(--gold);}
+/* left inset matches the chart's PAD_L so a date sits under its own point */
+#main-chart .mc-axis{position:absolute;left:34px;right:10px;bottom:-2px;display:flex;justify-content:space-between;
+  font-size:.6rem;color:var(--ink-mut);font-weight:700;}
+/* Y-axis: without a scale the curve shows shape but no magnitude. */
+#main-chart .mc-yaxis{position:absolute;left:0;top:0;bottom:18px;width:100%;pointer-events:none;}
+#main-chart .mc-yaxis span{position:absolute;left:0;transform:translateY(-50%);font-size:.58rem;
+  color:var(--ink-mut);font-weight:700;opacity:.75;font-variant-numeric:tabular-nums;}
+/* Hover scrubbing — the interaction that makes a chart feel like an instrument
+   rather than a picture. A crosshair follows the pointer and the readout names
+   the exact bucket under it. */
+#main-chart .mc-hit{position:absolute;inset:0;cursor:crosshair;}
+#main-chart .mc-cross{position:absolute;top:0;bottom:18px;width:1px;background:rgba(var(--accent-rgb),.55);
+  opacity:0;pointer-events:none;transition:opacity var(--dur-fast) var(--ease-out);}
+#main-chart .mc-cross i{position:absolute;left:50%;width:9px;height:9px;border-radius:50%;
+  transform:translate(-50%,-50%);background:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.25);}
+#main-chart .mc-tip{position:absolute;transform:translate(-50%,-135%);background:var(--chrome-deep);
+  border:1px solid var(--chrome-edge);color:var(--ink);font-size:.7rem;font-weight:700;
+  padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;z-index:5;
+  box-shadow:0 8px 22px rgba(0,0,0,.5);transition:opacity var(--dur-fast) var(--ease-out);}
+#main-chart .mc-tip b{color:var(--accent);} #main-chart .mc-tip s{color:#E4A0A0;text-decoration:none;}
+#main-chart.scrub .mc-cross,#main-chart.scrub .mc-tip{opacity:1;}
+#main-chart.scrub .mc-badge{opacity:0;}
+#main-chart .mc-badge{transition:opacity var(--dur-fast) var(--ease-out);}
+
+/* Period-over-period delta — the context a bare figure is missing. */
+.sdelta{display:inline-flex;align-items:center;gap:3px;font-size:.62rem;font-weight:800;
+  padding:2px 6px;border-radius:20px;letter-spacing:.02em;white-space:nowrap;align-self:flex-start;
+  font-variant-numeric:tabular-nums;}
+.sdelta.up{background:rgba(30,122,68,.14);color:#166534;}
+.sdelta.down{background:rgba(192,57,43,.13);color:#B23A2E;}
+.sdelta.flat{background:var(--gray-100);color:var(--text-light);}
+.stat-card .slabel{position:relative;}
+@media (max-width:900px){
+  .ov-grid{grid-template-columns:1fr;}
+}
+/* Background tint carries the card's semantic tone instead of a left stripe.
+   A colored side-border is a flagged anti-pattern (arbitrary, never meaningful);
+   a faint diagonal wash of the card's own --tone-soft ties the tint to the
+   metric's color and reads as intentional. The number already uses --tone. */
+/* Background (grain + tone tint) is set by the dedicated .stat-card rule above;
+   this rule owns layout, border, and elevation only. */
+/* Compact tile: the figure leads, the label supports it, and a low trend line
+   sits underneath for shape. Roughly a third the height of the old row. */
+.stat-card{border-radius:14px;padding:.8rem .9rem .55rem;border:0.5px solid var(--gray-200);position:relative;overflow:hidden;box-shadow:var(--shadow-sm);transition:transform .15s var(--ease-out),box-shadow .15s var(--ease-out);display:flex;flex-direction:column;min-height:96px;min-width:0;}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(var(--primary-dark-rgb),.14);}
+.stat-card .slabel{font-size:.63rem;font-weight:800;color:var(--text-light);text-transform:uppercase;letter-spacing:.07em;display:flex;flex-direction:column-reverse;gap:.15rem;}
+.stat-card .slabel::after{content:attr(data-current);display:block;font-family:'Cinzel',serif;font-size:1.6rem;font-weight:800;color:var(--tone);letter-spacing:.01em;line-height:1;font-variant-numeric:tabular-nums;}
+.stat-card .svalue{display:none;}
+.stat-card[data-tone="green"]{--tone:#16a34a;--tone-soft:rgba(22,163,74,.18);}
+.stat-card[data-tone="gold"]{--tone:var(--accent-dark);--tone-soft:rgba(184,134,11,.18);}
+.stat-card[data-tone="orange"]{--tone:#ea580c;--tone-soft:rgba(234,88,12,.18);}
+.stat-card[data-tone="maroon"]{--tone:var(--primary);--tone-soft:rgba(var(--primary-rgb),.18);}
+.stat-card{--tone:var(--maroon);--tone-soft:rgba(var(--primary-rgb),.16);}
+
+.tabs{display:flex;gap:4px;margin-bottom:1.2rem;background:var(--white);padding:.4rem;border-radius:12px;border:0.5px solid var(--gray-200);width:fit-content;flex-wrap:wrap;box-shadow:var(--shadow-sm);}
+.tab-btn{padding:.48rem 1.1rem;border:1.5px solid transparent;background:transparent;border-radius:8px;cursor:pointer;font-size:.82rem;color:var(--text-light);font-family:'Nunito',sans-serif;font-weight:700;position:relative;transition:all .15s;}
+.tab-btn.active{background:linear-gradient(135deg,var(--maroon),var(--maroon-light));color:var(--gold-bright);border-color:transparent;box-shadow:var(--shadow-sm);}
+.tab-btn:hover:not(.active){background:var(--maroon-soft);color:var(--maroon);}
+.badge-count{position:absolute;top:3px;right:4px;background:#dc2626;color:#fff;border-radius:10px;font-size:.6rem;padding:1px 5px;display:none;font-weight:800;}
+
+/* overflow-x lives here, not only in the phone block where it started. A
+   7-column table is wider than its card at plenty of desktop widths too — it
+   just happened to fit while the root was 16px. Scrolling inside the card is
+   the correct behaviour at every width; confining it to <=768px meant the
+   table spilled off the page at 900-1280px instead. */
+.card{background:var(--white);border-radius:18px;border:0.5px solid var(--gray-200);padding:1.3rem;margin-bottom:1.2rem;box-shadow:var(--shadow-sm);overflow-x:auto;}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin:-1.3rem -1.3rem 1rem;padding:.8rem 1.3rem;background:var(--primary);color:var(--white);}
+.card-header h3{font-size:.92rem;color:var(--white);font-weight:800;font-family:'Cinzel',serif;display:inline-flex;align-items:center;gap:8px;}
+.hi{width:18px;height:18px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.bi{width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:5px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.btn-sm,.btn-add{display:inline-flex;align-items:center;gap:5px;}
+
+table{width:100%;border-collapse:collapse;font-size:.86rem;}
+th{text-align:left;padding:.55rem .8rem;font-size:.68rem;font-weight:800;color:var(--white);text-transform:uppercase;letter-spacing:.06em;background:var(--primary);}
+tbody tr:nth-child(even) td{background:var(--bg-alt);}
+td{padding:.68rem .8rem;border-bottom:0.5px solid var(--gray-100);color:var(--text-dark);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--maroon-soft);}
+
+.badge{display:inline-block;padding:.18rem .65rem;border-radius:20px;font-size:.7rem;font-weight:700;}
+.badge.admin{background:#fde8e8;color:#c0392b;}
+.badge.faculty{background:var(--gold-soft);color:#8A5300;}
+.badge.student{background:#e8f4fd;color:#1a6da3;}
+.badge.online{background:#e8f8f0;color:#166534;} /* was #16a34a, 3.0:1 */
+.badge.offline{background:var(--gray-100);color:var(--text-light);}
+.badge.pending{background:var(--gold-soft);color:#8A5300;}
+.badge.approved{background:#e8f8f0;color:#15803D;}
+.badge.rejected{background:#fde8e8;color:#c0392b;}
+
+.btn-sm{padding:.32rem .72rem;border:none;border-radius:6px;cursor:pointer;font-size:.76rem;font-weight:700;font-family:'Nunito',sans-serif;transition:all .12s;}
+.btn-approve{background:#e8f8f0;color:#15803D;border:1px solid #b8e8ce;}
+.btn-approve:hover{background:#c6f0da;}
+.btn-reject{background:#fde8e8;color:#c0392b;border:1px solid #f5c6c6;}
+.btn-reject:hover{background:#f5c6c6;}
+.btn-danger{background:#fde8e8;color:#c0392b;border:1px solid #f5c6c6;}
+.btn-danger:hover{background:#f5c6c6;}
+.btn-warning{background:var(--gold-soft);color:#8A5300;border:1px solid rgba(var(--accent-rgb),.3);}
+.btn-warning:hover{background:#fde68a;}
+
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group label{font-size:.72rem;font-weight:800;color:var(--maroon);text-transform:uppercase;letter-spacing:.04em;}
+.form-group input,.form-group select{padding:.6rem .8rem;border:1.5px solid var(--gray-200);border-radius:8px;font-size:.88rem;outline:none;font-family:'Nunito',sans-serif;color:var(--text-dark);transition:all .2s;}
+.form-group input:focus,.form-group select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12);}
+.form-full{grid-column:1/-1;}
+.btn-add{padding:.65rem 1.4rem;background:var(--accent);color:var(--primary);border:none;border-radius:9px;cursor:pointer;font-size:.9rem;margin-top:.5rem;font-family:'Nunito',sans-serif;font-weight:800;box-shadow:var(--shadow-sm);transition:all .2s;}
+.btn-add:hover{background:var(--accent-dark);color:var(--primary-dark);transform:translateY(-1px);box-shadow:var(--shadow-md);}
+.form-success{color:#16a34a;font-size:.82rem;margin-top:.5rem;display:none;font-weight:700;}
+.form-error{color:#c0392b;font-size:.82rem;margin-top:.5rem;display:none;font-weight:700;}
+
+.log-item{display:flex;align-items:flex-start;gap:10px;padding:.6rem 0;border-bottom:0.5px solid var(--gray-100);font-size:.82rem;}
+.log-item:last-child{border-bottom:none;}
+.log-icon{width:30px;height:30px;border-radius:50%;background:var(--maroon-soft);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;border:1px solid var(--gray-200);}
+.log-text strong{color:var(--maroon-dark);font-weight:700;}
+.log-text span{color:var(--text-light);display:block;font-size:.73rem;margin-top:1px;}
+
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.empty{text-align:center;padding:2rem;color:var(--text-light);font-size:.88rem;}
+.search-input{padding:.42rem .85rem;border:1.5px solid var(--gray-200);border-radius:20px;font-size:.82rem;outline:none;font-family:'Nunito',sans-serif;color:var(--text-dark);transition:all .2s;}
+.search-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.1);}
+
+#modal-overlay{display:none;position:fixed;inset:0;background:rgba(var(--primary-dark-rgb),.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:100;align-items:center;justify-content:center;}
+#modal-overlay.open{display:flex;}
+.modal{background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(var(--bg-alt-rgb),.92));backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-radius:20px;padding:1.6rem;width:420px;box-shadow:0 20px 50px rgba(var(--primary-dark-rgb),.25),inset 0 1px 0 rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.55);border-top:4px solid var(--gold);}
+.modal h3{margin-bottom:1rem;color:var(--maroon-dark);font-family:'Cinzel',serif;font-size:1rem;}
+.modal input,.modal select{width:100%;padding:.62rem .9rem;border:1.5px solid var(--gray-200);border-radius:8px;font-size:.88rem;margin-bottom:.75rem;outline:none;font-family:'Nunito',sans-serif;color:var(--text-dark);}
+.modal input:focus,.modal select:focus{border-color:var(--gold);}
+.modal p{color:var(--text-mid);margin-bottom:1rem;font-size:.9rem;line-height:1.5;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;}
+/* Cancel is the quiet, secondary choice; the filled button is always the action. */
+.btn-cancel{padding:.55rem 1rem;border:1.5px solid var(--gray-200);background:var(--white);border-radius:8px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;color:var(--primary);}
+.btn-cancel:hover{border-color:var(--primary);}
+.btn-confirm{padding:.55rem 1rem;background:var(--accent);color:var(--primary);border:none;border-radius:8px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;box-shadow:var(--shadow-sm);}
+/* Solid red + white text (~6:1). It used to inherit maroon text on a red gradient (~2:1) and looked disabled. */
+.btn-confirm.danger{background:#B42318;color:var(--white);}
+.modal-actions button:focus-visible{outline:2px solid var(--gold-dark);outline-offset:2px;}
+.modal label{display:block;font-size:.78rem;font-weight:700;color:var(--text-mid);margin-bottom:.25rem;}
+/* Non-blocking confirmation that replaces alert() after admin actions. */
+#admin-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1100;background:var(--primary-dark);color:var(--white);padding:.65rem 1.1rem;border-radius:10px;font-size:.88rem;font-weight:700;box-shadow:var(--shadow-sm);display:none;max-width:min(420px,calc(100vw - 32px));}
+#admin-toast.show{display:block;}
+@media (max-width:768px){#admin-toast{bottom:84px;}} /* clear the phone bottom bar */
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(var(--primary-rgb),.2);border-radius:4px;}
+::-webkit-scrollbar-thumb:hover{background:rgba(var(--primary-rgb),.4);}
+
+/* ── Login Monitor cards ─────────────────────────────────────────────────── */
+/* min(260px,100%) instead of a flat 260px so a single card can never be wider
+   than its container on a narrow screen — that is what would push the page
+   sideways. */
+.monitor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px;}
+.mon-card{background:var(--white);border:1px solid var(--gray-200);border-radius:14px;padding:16px 16px 14px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden;}
+/* A user with failed login attempts is flagged by a soft red background wash and
+   a red border, not a side stripe — the tint reads as "needs attention" across
+   the whole card, and pairs with the red "Failed attempts" number below it. */
+.mon-card.has-fails{background:linear-gradient(135deg,rgba(192,57,43,.07),transparent 55%),var(--white);border-color:rgba(192,57,43,.35);}
+.mon-id{display:flex;align-items:center;gap:11px;}
+.mon-av{width:42px;height:42px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;color:#fff;background:linear-gradient(135deg,var(--maroon),var(--maroon-light));font-family:'Cinzel',serif;}
+.mon-name{font-weight:800;color:var(--maroon-dark);font-size:.95rem;line-height:1.15;}
+.mon-email{font-size:.72rem;color:var(--text-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;}
+.mon-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.mon-stat{background:var(--gray-100);border-radius:9px;padding:8px 10px;text-align:center;}
+.mon-stat .n{font-size:1.3rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;}
+.mon-stat .l{font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text-light);font-weight:700;margin-top:4px;}
+.mon-stat.ok .n{color:#1E7A44;}
+.mon-stat.fail .n{color:#C0392B;}
+.mon-stat.fail.zero .n{color:var(--text-light);}
+.mon-foot{font-size:.72rem;color:var(--text-light);display:flex;align-items:center;gap:6px;border-top:1px solid var(--gray-100);padding-top:9px;}
+.mon-foot svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+.mon-role{margin-left:auto;font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:20px;background:var(--maroon-soft);color:var(--maroon);}
+
+/* ══ PHONE LAYOUT (≤768px) ═══════════════════════════════════════════════════
+   MUST STAY LAST IN THIS STYLESHEET — media queries add no specificity, so
+   these only win by coming after the desktop rules above.
+
+   The admin dashboard had no phone layout at all: breakpoints stopped at
+   1100px, so at 320–414px the page was 707px wide and scrolled sideways. The
+   causes were a 68px side rail, a stat-card grid with a fixed 170px first
+   column, and three tables with no scroll container.
+
+   Fix mirrors the chat app's phone pattern (same system, same muscle memory):
+   the rail becomes a bottom tab bar, cards stack, and wide tables scroll
+   inside their own card instead of pushing the page. */
+@media (max-width:768px){
+  #app.open{flex-direction:column;}
+
+  /* Rail -> bottom tab bar. order:2 puts it after the main content. */
+  .admin-rail{order:2;width:100%!important;height:auto!important;position:sticky;top:auto;bottom:0;
+    flex-direction:row;justify-content:space-around;align-items:center;
+    padding:4px 2px;padding-bottom:calc(4px + env(safe-area-inset-bottom));
+    gap:0;overflow-y:visible;overflow-x:auto;align-self:auto;z-index:50;
+    box-shadow:0 -4px 16px rgba(var(--primary-dark-rgb),.22);}
+  /* the gold edge line belongs on the top edge once the rail is horizontal */
+  .admin-rail::after{top:0;bottom:auto;left:0;right:0;width:auto;height:3px;
+    background:linear-gradient(90deg,transparent,var(--gold),var(--gold-bright),var(--gold),transparent);}
+  .admin-rail-logo{display:none;}
+  /* width:auto is required. The desktop rail is vertical and sets width:100% on
+     .rail-tab; once the rail turns horizontal here, flex-basis:auto reads that
+     100% and every tab became a full screen wide, so a phone showed one tab at
+     a time inside a 3557px scroll strip. Sizing to the icon fits them all. */
+  .rail-tab{flex:0 0 auto;width:auto;min-width:44px;min-height:48px;justify-content:center;border-radius:10px;}
+
+  .admin-main{order:1;min-width:0;width:100%;}
+  .container{padding:.9rem .7rem;max-width:100%;}
+  .topbar{padding:.6rem .8rem;}
+
+  /* the fixed 170px column is what forced the card to 594px */
+  .stat-card{grid-template-columns:1fr;gap:.7rem;min-height:0;padding:.9rem 1rem;}
+  .stats-toolbar{gap:.6rem;}
+
+  /* Tables are wide by nature — let them scroll inside the card rather than
+     stretching the page. Keeps the body free of horizontal scroll. */
+  .card{overflow-x:auto;padding:1rem .9rem;}
+  table{min-width:520px;}
+
+  /* Forms are not tables — they must fit, not scroll. Two 192px columns inside a
+     267px card pushed the email and role fields off-screen, so adding a user
+     meant swiping sideways. One field per row below 768px. */
+  .form-grid{grid-template-columns:minmax(0,1fr);}
+
+  /* card-header is a nowrap flex row: title on the left, action buttons on the
+     right. At 320px the button group ran 8px past the screen and clipped
+     "Export CSV" — the control used to pull survey data. Let it wrap. */
+  .card-header{flex-wrap:wrap;gap:.5rem;}
+
+  /* "← Back to Chat" is a real navigation control but rendered as bare text,
+     so it was a 28px-wide tap target. Give it the 44px minimum. */
+  .topbar a[href="/index.html"]{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;}
+}
+
+/* ══ KPI ROW — Stage 2 ════════════════════════════════════════════════════════
+   Five tiles across, following the stat-tile contract: sentence-case label,
+   a compact value, an optional signed delta against a named period, and a
+   low trend line.
+
+   Two deliberate departures from the rest of this page:
+   · the value is set in Nunito, not Cinzel. A serif display face on a figure
+     reads as decoration rather than data; Cinzel stays on panel titles.
+   · the value uses the font's proportional figures, NOT tabular-nums. Tabular
+     gives every digit a zero's width, which looks loose at display size —
+     tabular belongs in columns that must align (table rows, axis ticks). */
+.kpi-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px;}
+.kpi-row .stat-card{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;
+  gap:2px 11px;align-items:center;padding:.85rem .95rem .5rem;min-height:0;}
+.kpi-ico{grid-row:1 / span 2;width:44px;height:44px;border-radius:13px;display:flex;align-items:center;
+  justify-content:center;background:var(--tone-soft);color:var(--tone);align-self:center;}
+.kpi-ico svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.kpi-row .slabel{grid-column:2;font-size:.7rem;font-weight:800;color:var(--text-light);
+  text-transform:uppercase;letter-spacing:.07em;display:flex;flex-direction:column-reverse;gap:2px;}
+/* The sparkline used to take 26px under this figure. With it gone the number
+   takes the room: a stat tile exists to show one value, so the value should be
+   the largest thing in it. */
+.kpi-row .slabel::after{content:attr(data-current);font-family:'Nunito',sans-serif;font-size:2.15rem;
+  font-weight:800;color:var(--tone);letter-spacing:-.02em;line-height:1.02;font-variant-numeric:normal;}
+/* justify-self:start because a grid item stretches to its column by default,
+   which beat the .sdelta inline-flex and painted the pill background across
+   the whole tile. Only visible once the tiles got wide. */
+.kpi-row .sdelta{grid-column:2;margin-top:1px;justify-self:start;}
+@media (max-width:1100px){ .kpi-row{grid-template-columns:repeat(3,minmax(0,1fr));} }
+@media (max-width:700px){ .kpi-row{grid-template-columns:repeat(2,minmax(0,1fr));} }
+@media (max-width:400px){ .kpi-row{grid-template-columns:1fr;} }
+
+/* ══ TOP BAR — Stage 1 ════════════════════════════════════════════════════════
+   MUST STAY LAST: media queries carry no specificity, so these only beat the
+   older .topbar rules by coming after them.
+   Three zones — who you are and when, the seal, and the tools. */
+.topbar{display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--sp-4);
+  padding:var(--sp-3) var(--sp-6)!important;}
+/* Okir band: the same gold Maranao textile as the chat header (header-pattern.png),
+   in the empty middle of the bar. The mask fades it out at both ends, so the
+   greeting and the tools always sit on plain maroon. z-index:-1 puts it under
+   the bar's content but over its background (.topbar is a stacking context). */
+.topbar::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:url('/header-pattern.png') repeat-x center / auto 100%;
+  -webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 42%,#000 58%,transparent 70%);
+          mask-image:linear-gradient(90deg,transparent 30%,#000 42%,#000 58%,transparent 70%);}
+
+.tb-greet{display:flex;align-items:center;gap:var(--sp-3);min-width:0;}
+.tb-greet-ico{width:42px;height:42px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(var(--accent-rgb),.14);border:1px solid var(--chrome-edge);color:var(--gold-bright);}
+.tb-greet-ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.tb-greet-txt{min-width:0;}
+.tb-hello{display:block;font-size:.66rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-mut);}
+.tb-greet-txt h1{font-family:'Cinzel',serif;font-size:1.32rem;font-weight:700;color:var(--gold-bright);
+  margin:1px 0 0;letter-spacing:.01em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tb-when{display:flex;align-items:center;gap:7px;flex-shrink:0;margin-left:var(--sp-2);
+  background:rgba(0,0,0,.22);border:1px solid var(--chrome-edge);border-radius:99px;
+  padding:7px 13px;font-size:.74rem;color:var(--ink-mut);font-weight:600;white-space:nowrap;}
+.tb-when svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.tb-when b{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums;}
+
+
+.tb-tools{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-2);min-width:0;}
+.tb-search{display:flex;align-items:center;gap:9px;flex:1;max-width:290px;min-width:0;
+  background:rgba(0,0,0,.24);border:1px solid var(--chrome-edge);border-radius:99px;padding:0 14px;height:42px;
+  transition:border-color var(--dur-base) var(--ease-out),background var(--dur-base) var(--ease-out);}
+.tb-search:focus-within{border-color:var(--gold-line);background:rgba(0,0,0,.34);}
+.tb-search svg{width:16px;height:16px;flex-shrink:0;stroke:var(--ink-mut);fill:none;stroke-width:2;stroke-linecap:round;}
+.tb-search input{flex:1;min-width:0;background:none;border:none;outline:none;color:var(--ink);
+  font-family:'Nunito',sans-serif;font-size:.84rem;font-weight:600;}
+.tb-search input::placeholder{color:var(--ink-mut);}
+
+.tb-icon{position:relative;width:42px;height:42px;flex-shrink:0;border-radius:50%;border:1px solid var(--chrome-edge);
+  background:rgba(0,0,0,.20);color:var(--ink-mut);display:flex;align-items:center;justify-content:center;cursor:pointer;
+  text-decoration:none;transition:background var(--dur-base) var(--ease-out),color var(--dur-base) var(--ease-out),transform var(--dur-fast) var(--ease-out);}
+.tb-icon:hover{background:rgba(var(--accent-rgb),.16);color:var(--gold-bright);}
+.tb-icon:active{transform:scale(.94);}
+.tb-icon:focus-visible{outline:2px solid var(--gold-line);outline-offset:2px;}
+.tb-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.tb-dot{position:absolute;top:-2px;right:-2px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;
+  background:#C0392B;color:#fff;font-size:.62rem;font-weight:900;display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--chrome-deep);font-variant-numeric:tabular-nums;}
+
+.tb-me{display:flex;align-items:center;gap:9px;flex-shrink:0;padding:5px 13px 5px 5px;border-radius:99px;
+  background:rgba(0,0,0,.20);border:1px solid var(--chrome-edge);}
+.tb-av{width:32px;height:32px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:var(--maroon-dark);
+  font-weight:900;font-size:.82rem;font-family:'Cinzel',serif;}
+.tb-me-txt{display:flex;flex-direction:column;line-height:1.15;min-width:0;}
+.tb-me-txt b{font-size:.8rem;color:var(--ink);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;}
+.tb-me-txt small{font-size:.62rem;color:var(--ink-mut);font-weight:700;letter-spacing:.04em;}
+
+/* Tablet: drop the seal, let the two live zones share the width. */
+@media (max-width:1100px){
+  .topbar{grid-template-columns:1fr auto;}
+  .tb-when{display:none;}
+}
+/* Phone: stack, and keep every control at the 44px touch minimum. */
+@media (max-width:768px){
+  .topbar{grid-template-columns:1fr;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4)!important;}
+  .topbar::before{display:none;} /* stacked bar has no empty middle for the band */
+  .tb-greet-txt h1{font-size:1.12rem;}
+  .tb-tools{justify-content:space-between;}
+  .tb-search{max-width:none;height:44px;}
+  .tb-icon{width:44px;height:44px;}
+  .tb-me-txt{display:none;}
+  .tb-me{padding:5px;}
+}
+
+/* ═══ Stage 4 · the "who" column ══════════════════════════════════════════
+   The chart answers "how much"; this column answers "who". Paper surfaces
+   against the chart's chrome so the two read as different kinds of object:
+   an instrument to scan vs. a list to read.
+   Avatar colour encodes ROLE, reusing the same hues as the role badges. The
+   initials already tell people apart, so the colour is free to carry
+   information instead of being decorative. */
+.ov-side{display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;min-width:0;}
+.ov-panel{background-color:var(--paper);border:1px solid var(--paper-line);border-radius:18px;
+  padding:.9rem 1rem;display:flex;flex-direction:column;min-width:0;
+  box-shadow:0 10px 26px -18px rgba(var(--primary-dark-rgb),.45);}
+.ov-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:.75rem;}
+.ov-panel-title{font-family:'Cinzel',serif;font-size:.82rem;font-weight:700;color:var(--maroon-dark);
+  letter-spacing:.02em;margin:0;display:flex;align-items:baseline;gap:5px;}
+/* The count is data, not a title — sans-serif so it doesn't read as heading. */
+.ov-panel-title b{font-family:'Nunito',sans-serif;font-weight:800;font-size:.76rem;color:var(--text-light);}
+.ov-panel-link{background:none;border:0;font-family:inherit;font-size:.71rem;font-weight:800;
+  color:var(--maroon);cursor:pointer;padding:3px 5px;border-radius:6px;
+  transition:background var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);}
+.ov-panel-link:hover{background:var(--maroon-soft);color:var(--maroon-dark);}
+.ov-panel-link:focus-visible{outline:2px solid var(--gold-dark);outline-offset:1px;}
+
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  font-family:'Nunito',sans-serif;font-size:.71rem;font-weight:800;color:#fff;letter-spacing:.02em;
+  background:var(--text-mid);}
+.av[data-role="student"]{background:#1a6da3;}
+.av[data-role="faculty"]{background:var(--gold-dark);}
+.av[data-role="admin"]{background:#c0392b;}
+
+/* Online row — the green dot is bordered in the panel colour so it reads as
+   sitting on top of the avatar rather than being part of it. */
+.on-row{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:.85rem;}
+.on-av{position:relative;display:block;}
+.on-av .dot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;
+  background:#16a34a;border:2px solid var(--paper);}
+.on-more{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  font-family:'Nunito',sans-serif;font-size:.67rem;font-weight:800;color:var(--text-mid);
+  background:var(--gray-100);border:1px dashed var(--gray-200);}
+.on-empty{font-size:.76rem;color:var(--text-light);margin:0 0 .85rem;line-height:1.5;}
+
+/* 2x2 shortcuts + one wide primary — every one of these opens a real panel. */
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.qa{display:flex;align-items:center;gap:7px;padding:.5rem .55rem;border-radius:12px;
+  background:var(--white);border:1px solid var(--paper-line);cursor:pointer;
+  font-family:inherit;font-size:.71rem;font-weight:700;color:var(--text-dark);text-align:left;
+  transition:transform var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out),
+             box-shadow var(--dur-fast) var(--ease-out),background var(--dur-fast) var(--ease-out);}
+.qa:hover{border-color:var(--gold);box-shadow:var(--shadow-sm);}
+.qa:active{transform:scale(.97);transition-duration:.06s;}
+.qa:focus-visible{outline:2px solid var(--gold-dark);outline-offset:1px;}
+.qa svg{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:var(--maroon);stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round;}
+.qa-wide{width:100%;justify-content:center;background:var(--maroon);color:var(--gold-bright);
+  border-color:var(--maroon-dark);font-size:.74rem;}
+.qa-wide svg{stroke:var(--gold-bright);}
+.qa-wide:hover{background:var(--maroon-dark);border-color:var(--gold-dark);}
+
+.au-tabs{display:flex;gap:4px;margin-bottom:.55rem;flex-wrap:wrap;}
+.au-tab{border:0;background:var(--gray-100);color:var(--text-mid);font-family:inherit;
+  font-size:.67rem;font-weight:800;padding:.3rem .62rem;border-radius:20px;cursor:pointer;
+  transition:background var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);}
+.au-tab:hover{background:var(--gray-200);}
+.au-tab.active{background:var(--maroon);color:var(--gold-bright);}
+.au-tab:focus-visible{outline:2px solid var(--gold-dark);outline-offset:1px;}
+/* Scrolls inside the panel so the page length stays fixed no matter how many
+   users exist — 216 students must not push the layout down the page. */
+.au-list{overflow-y:auto;min-height:0;max-height:290px;display:flex;flex-direction:column;}
+.au-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;
+  padding:.42rem .1rem;}
+.au-row+.au-row{border-top:1px solid var(--paper-line);}
+.au-name{font-size:.78rem;font-weight:700;color:var(--text-dark);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.au-meta{font-size:.67rem;color:var(--text-light);display:flex;align-items:center;gap:5px;margin-top:1px;}
+.au-dot{width:7px;height:7px;border-radius:50%;background:var(--gray-200);flex:0 0 auto;}
+.au-dot.on{background:#16a34a;}
+.au-empty{font-size:.76rem;color:var(--text-light);padding:.5rem .1rem;margin:0;}
+.au-foot{margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--paper-line);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.au-shown{font-size:.66rem;color:var(--text-light);}
+@media (max-width:900px){
+  .ov-side{grid-template-rows:auto auto;}
+  .au-list{max-height:300px;}
+}
+
+.set-msg{font-size:.76rem;font-weight:700;min-height:1.1em;margin:0;}
+.set-msg.ok{color:#1B7A44;}
+.set-msg.bad{color:#B23A2E;}
+/* A response either carries a comment or it does not — an icon reads faster
+   down a column than truncated prose, and the full text sits in the title. */
+.fb-note-dot{display:inline-flex;color:var(--gold-dark);cursor:help;}
+.fb-note-dot svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.fb-note-none{color:var(--gray-200);}
+
+/* ═══ S3 · broadcast composer ═════════════════════════════════════════════ */
+.bc-note{font-size:.78rem;color:var(--text-light);margin-bottom:10px;line-height:1.5;}
+.bc-text{width:100%;padding:.7rem .85rem;border:1px solid var(--gray-200);border-radius:11px;
+  font-family:'Nunito',sans-serif;font-size:.88rem;color:var(--text-dark);background:var(--white);
+  resize:vertical;outline:none;transition:border-color var(--dur-fast) var(--ease-out);}
+.bc-text:focus{border-color:var(--gold);}
+.bc-foot{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap;}
+.bc-count{font-size:.72rem;color:var(--text-light);font-variant-numeric:tabular-nums;}
+.bc-count.over{color:#B23A2E;font-weight:800;}
+.bc-foot .set-msg{flex:1;min-width:120px;margin:0;}
+.bc-foot .btn-add{margin-left:auto;}
+
+/* ═══ S2 · audit log filters ══════════════════════════════════════════════ */
+.log-filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-bottom:14px;
+  padding-bottom:12px;border-bottom:1px solid var(--paper-line);}
+.lf-field{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.lf-field>span{font-size:.62rem;font-weight:800;color:var(--text-light);text-transform:uppercase;letter-spacing:.06em;}
+.lf-field select,.lf-field input{font-family:'Nunito',sans-serif;font-size:.8rem;padding:.42rem .6rem;
+  border:1px solid var(--gray-200);border-radius:9px;background:var(--white);color:var(--text-dark);outline:none;
+  transition:border-color var(--dur-fast) var(--ease-out);}
+.lf-field select:focus,.lf-field input:focus{border-color:var(--gold);}
+.lf-grow{flex:1;min-width:160px;}
+.lf-grow input{width:100%;}
+.lf-check{display:flex;align-items:center;gap:6px;font-size:.76rem;font-weight:700;color:var(--text-mid);cursor:pointer;}
+.lf-check input{width:16px;height:16px;accent-color:var(--maroon);cursor:pointer;}
+@media (max-width:768px){
+  .log-filters{gap:8px;}
+  .lf-field select,.lf-field input,.lf-check input{min-height:44px;}
+  .lf-check input{min-height:0;width:22px;height:22px;}
+}
+
+/* ═══ Notification panel ══════════════════════════════════════════════════
+   Paper on the dark top bar, matching every other readable surface in the app.
+   Anchored to the bell rather than centred, so the eye does not have to travel
+   from what it clicked to what appeared. */
+.tb-notif-wrap{position:relative;flex-shrink:0;}
+.notif-pop{position:absolute;top:calc(100% + 10px);right:0;width:min(360px,calc(100vw - 32px));
+  background:var(--paper);border:1px solid var(--paper-line);border-radius:16px;
+  box-shadow:0 20px 50px -18px rgba(0,0,0,.55),0 0 0 1px rgba(var(--accent-rgb),.18);
+  z-index:900;overflow:hidden;
+  animation:notifIn var(--dur-base) var(--ease-out) both;}
+@keyframes notifIn{from{opacity:0;transform:translateY(-6px) scale(.985);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion:reduce){.notif-pop{animation:none;}}
+.notif-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:.7rem .9rem;border-bottom:1px solid var(--paper-line);
+  font-family:'Cinzel',serif;font-size:.82rem;font-weight:700;color:var(--maroon-dark);}
+.notif-all{background:none;border:0;font-family:'Nunito',sans-serif;font-size:.72rem;font-weight:800;
+  color:var(--maroon);cursor:pointer;padding:3px 6px;border-radius:6px;
+  transition:background var(--dur-fast) var(--ease-out);}
+.notif-all:hover{background:var(--maroon-soft);}
+.notif-all:focus-visible{outline:2px solid var(--gold-dark);outline-offset:1px;}
+.notif-body{max-height:min(60vh,380px);overflow-y:auto;}
+.notif-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;
+  padding:.6rem .9rem;}
+.notif-row+.notif-row{border-top:1px solid var(--paper-line);}
+.notif-name{font-size:.82rem;font-weight:700;color:var(--text-dark);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.notif-meta{font-size:.68rem;color:var(--text-light);margin-top:1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.notif-ok{border:1px solid rgba(30,122,68,.3);background:rgba(30,122,68,.10);color:#1B7A44;
+  font-family:'Nunito',sans-serif;font-size:.72rem;font-weight:800;
+  padding:.32rem .7rem;border-radius:9px;cursor:pointer;white-space:nowrap;
+  transition:background var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out);}
+.notif-ok:hover{background:rgba(30,122,68,.18);}
+.notif-ok:active{transform:scale(.95);transition-duration:.06s;}
+.notif-ok:disabled{opacity:.5;cursor:default;}
+.notif-ok:focus-visible{outline:2px solid var(--gold-dark);outline-offset:1px;}
+.notif-empty{padding:1.5rem .9rem;text-align:center;font-size:.8rem;color:var(--text-light);line-height:1.6;}
+.notif-empty b{display:block;color:var(--text-mid);font-size:.86rem;margin-bottom:2px;}
+@media (max-width:768px){
+  .notif-pop{position:fixed;top:64px;right:12px;left:12px;width:auto;}
+  .notif-ok{min-height:44px;}
+}
+
+/* ═══ S1 · KPI tiles as chart selectors ═══════════════════════════════════
+   The tiles are <button> now, so the browser's button defaults have to be
+   undone — same treatment the monitor cards needed in A5, and for the same
+   reason: a div with an onclick is not keyboard reachable. */
+.kpi-row .stat-card{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;
+  appearance:none;-webkit-appearance:none;
+  transition:transform var(--dur-fast) var(--ease-out),box-shadow var(--dur-base) var(--ease-out),
+             border-color var(--dur-base) var(--ease-out);}
+.kpi-row .stat-card:hover{box-shadow:var(--shadow-md);}
+.kpi-row .stat-card:active{transform:scale(.985);transition-duration:.06s;}
+.kpi-row .stat-card:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+/* Selection is a ring plus a lifted shadow, not a colour swap: the five tiles
+   already differ by tone, so colour alone could not say which is chosen. */
+.kpi-row .stat-card.selected{border-color:var(--tone);
+  box-shadow:0 0 0 2px var(--tone),0 10px 24px -12px rgba(0,0,0,.45);}
+.kpi-row .stat-card.selected .slabel{color:var(--text-mid);}
+@media (prefers-reduced-motion:reduce){
+  .kpi-row .stat-card{transition:none;}
+  .kpi-row .stat-card:active{transform:none;}
+}
+@media (max-width:768px){
+  /* Tappable now, so the 44px floor applies to them too. */
+  .kpi-row .stat-card{min-height:44px;}
+}
+
+/* ═══ A5 · login monitor, expandable per-user history ═════════════════════
+   The card is a <button> now rather than a div with an onclick, so it is
+   focusable, Enter/Space work, and screen readers announce the expanded state
+   from aria-expanded — none of which a clickable div gets. That means undoing
+   the button defaults the card never wanted. */
+.mon-card{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;
+  appearance:none;-webkit-appearance:none;
+  transition:border-color var(--dur-base) var(--ease-out),box-shadow var(--dur-base) var(--ease-out);}
+.mon-card:hover{border-color:var(--gold);box-shadow:var(--shadow-md);}
+.mon-card:focus-visible{outline:2px solid var(--gold-dark);outline-offset:2px;}
+.mon-chev{margin-left:auto;display:inline-flex;transition:transform var(--dur-base) var(--ease-out);}
+.mon-chev svg{width:15px;height:15px;stroke:var(--text-light);fill:none;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;}
+.mon-card[aria-expanded="true"] .mon-chev{transform:rotate(180deg);}
+@media (prefers-reduced-motion:reduce){.mon-chev{transition:none;}}
+
+.mon-series{border-top:1px solid var(--gray-200);padding-top:10px;margin-top:2px;}
+.mon-msg{font-size:.74rem;color:var(--text-light);padding:4px 0;margin:0;}
+.mon-series-head,.mon-series-foot{display:flex;justify-content:space-between;
+  font-size:.66rem;color:var(--text-light);}
+.mon-series-head{margin-bottom:6px;}
+.mon-series-head b{color:var(--text-mid);font-weight:800;}
+.mon-series-foot{margin-top:5px;font-variant-numeric:tabular-nums;}
+/* One column per day. align-items:flex-end so bars grow up from the baseline;
+   the two series sit side by side rather than stacked so a day with failures
+   does not read as a taller success. */
+.mon-bars{display:flex;align-items:flex-end;gap:2px;height:46px;}
+.mon-bars.fail-track{height:24px;}
+.mon-bar{flex:1;display:flex;align-items:flex-end;justify-content:center;height:100%;min-width:0;}
+.mon-bar i{width:4px;border-radius:2px 2px 0 0;display:block;}
+.mon-bar i.ok{background:#16a34a;}
+.mon-bar i.fail{background:#c0392b;}
+.mon-series-head.fail-head{margin-top:8px;margin-bottom:4px;color:#B23A2E;}
+.mon-series-head.fail-head b{color:#B23A2E;}
+
+/* ═══ Stage 5 · pending requests table + pager ════════════════════════════
+   139 requests as stacked cards was ~19000px of page. A table puts one
+   request per row, and the pager keeps the panel a fixed height whatever
+   the queue size. */
+.pu{display:flex;align-items:center;gap:9px;min-width:0;}
+.pu .av{width:34px;height:34px;font-size:.7rem;}
+.pu strong{color:var(--maroon-dark);font-weight:700;white-space:nowrap;}
+.row-actions{display:flex;gap:5px;}
+
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-top:.85rem;padding-top:.7rem;border-top:1px solid var(--paper-line);}
+.pager:empty{display:none;}
+.pager-info{font-size:.72rem;color:var(--text-light);}
+.pager-btns{display:flex;gap:4px;align-items:center;}
+.pg{min-width:36px;height:36px;padding:0 8px;border:1px solid var(--paper-line);
+  background:var(--white);border-radius:9px;font-family:inherit;font-size:.74rem;font-weight:700;
+  color:var(--text-dark);cursor:pointer;
+  transition:border-color var(--dur-fast) var(--ease-out),background var(--dur-fast) var(--ease-out),
+             transform var(--dur-fast) var(--ease-out);}
+.pg:hover:not(:disabled){border-color:var(--gold);background:var(--gold-soft);}
+.pg:active:not(:disabled){transform:scale(.95);transition-duration:.06s;}
+.pg:focus-visible{outline:2px solid var(--gold-dark);outline-offset:1px;}
+.pg:disabled{opacity:.38;cursor:default;}
+.pg.current{background:var(--maroon);color:var(--gold-bright);border-color:var(--maroon-dark);}
+.pg-gap{color:var(--text-light);font-size:.74rem;padding:0 2px;}
+@media (max-width:768px){
+  /* Pager buttons are the one control here you tap repeatedly — 32px is under
+     the 44px touch minimum the rest of the phone layout already honours. */
+  .pg{min-width:44px;height:44px;}
+  .pager{justify-content:center;}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo-bar">
+      <img class="auth-logo" src="/msukaip-sticker-on-maroon.webp" alt="MSUkaIP"/>
+      <h1>Admin Portal</h1>
+      <p class="auth-sub">CICS LAN Messenger</p>
+      <p class="auth-sub2">Mindanao State University</p>
+      <p class="auth-sub3">Main Campus</p>
+    </div>
+    <div class="auth-form">
+      <label for="login-email">Admin Email</label>
+      <div class="field-wrap">
+        <svg class="field-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+        <input type="email" id="login-email" placeholder="admin@cics.msu.edu"/>
+      </div>
+      <label for="login-password">Password</label>
+      <div class="field-wrap pw-wrap">
+        <svg class="field-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <input type="password" id="login-password" placeholder="Your password"/>
+        <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false" onclick="togglePw(this,'login-password')">
+          <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a19.77 19.77 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a19.86 19.86 0 0 1-3.17 4.19"/><path d="M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        </button>
+      </div>
+      <button class="btn-primary" onclick="login()"><span>Sign In to Dashboard</span><span class="btn-arrow"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></button>
+      <p class="auth-error" id="auth-error"></p>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="app">
+  <!-- ICON RAIL -->
+  <aside class="admin-rail" id="admin-rail">
+    <button type="button" class="rail-toggle" id="rail-toggle" aria-controls="admin-rail" aria-expanded="true" aria-label="Collapse menu" title="Collapse menu" onclick="toggleRail()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="admin-rail-logo">
+      <img class="admin-rail-logo-img" src="/msukaip-sticker-on-maroon.webp" alt="MSUkaIP"/>
+      <img class="admin-rail-logo-torch" src="/msukaip-torch-on-maroon.webp" alt="" aria-hidden="true"/>
+      <div class="admin-rail-logo-text">
+        <span class="arl-sub">CICS LAN Messenger</span>
+        <span class="arl-sub2">Mindanao State University</span>
+        <span class="arl-sub3">Main Campus</span>
+      </div>
+    </div>
+    <button class="rail-tab active" id="rail-overview" onclick="switchTab('overview',null,this)" title="Overview">
+      <span class="ricon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg></span>
+      <span class="rlabel">Overview</span>
+    </button>
+    <!-- Parent group: starts closed; the head button slides the tabs under it open. -->
+    <div class="rail-group closed">
+      <button type="button" class="rail-group-head" aria-expanded="false" aria-controls="grp-people" onclick="toggleRailGroup(this)">
+        <span class="ricon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/><path d="M19 4l1.5 1.5L23 3"/></svg></span>
+        <span class="rlabel">Accounts</span>
+        <span class="rail-dot" aria-hidden="true"></span>
+        <svg class="rail-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="rail-group-items" id="grp-people"><div class="rail-group-inner">
+        <button class="rail-tab" id="rail-pending" onclick="switchTab('pending',null,this)" title="Pending">
+          <span class="ricon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <span class="rlabel">Pending</span>
+          <span class="rail-badge" id="rail-pending-count">0</span>
+        </button>
+        <button class="rail-tab" id="rail-users" onclick="switchTab('users',null,this)" title="Users">
+          <span class="ricon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5"/><path d="M15 19c0-2 2-3.5 4-3.5"/></svg></span>
+          <span class="rlabel">Users</span>
+        </button>
+        <button class="rail-tab" id="rail-add" onclick="switchTab('add',null,this)" title="Add User">
+          <span class="ricon"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3 21c0-3.5 3-6 7-6"/><path d="M17 14v6M14 17h6"/></svg></span>
+          <span class="rlabel">Add User</span>
+        </button>
+        <button class="rail-tab" id="rail-groups" onclick="switchTab('groups',null,this)" title="Groups">
+          <span class="ricon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.8"/><path d="M16 3.2a4 4 0 0 1 0 7.6"/></svg></span>
+          <span class="rlabel">Groups</span>
+        </button>
+      </div></div>
+    </div>
+    <div class="rail-group closed">
+      <button type="button" class="rail-group-head" aria-expanded="false" aria-controls="grp-monitoring" onclick="toggleRailGroup(this)">
+        <span class="ricon"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
+        <span class="rlabel">Monitoring</span>
+        <span class="rail-dot" aria-hidden="true"></span>
+        <svg class="rail-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="rail-group-items" id="grp-monitoring"><div class="rail-group-inner">
+        <button class="rail-tab" id="rail-monitor" onclick="switchTab('monitor',null,this)" title="Login Monitor">
+          <span class="ricon"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 7v5l3 2"/><path d="M22 4l-3 3-2-2"/></svg></span>
+          <span class="rlabel">Login Monitor</span>
+        </button>
+        <button class="rail-tab" id="rail-logs" onclick="switchTab('logs',null,this)" title="Audit Logs">
+          <span class="ricon"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+          <span class="rlabel">Audit Logs</span>
+        </button>
+        <button class="rail-tab" id="rail-feedback" onclick="switchTab('feedback',null,this)" title="Feedback">
+          <span class="ricon"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+          <span class="rlabel">Feedback</span>
+          <span class="rail-badge" id="rail-feedback-count" style="display:none;">0</span>
+        </button>
+      </div></div>
+    </div>
+    <div class="rail-spacer"></div>
+    <button class="rail-tab" onclick="window.location.href='/index.html'" title="Back to Chat">
+      <span class="ricon"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>
+      <span class="rlabel">Back to Chat</span>
+    </button>
+    <button class="rail-tab" onclick="logout()" title="Sign Out">
+      <span class="ricon"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span>
+      <span class="rlabel">Sign Out</span>
+    </button>
+  </aside>
+
+  <div class="admin-main">
+  <div class="topbar">
+    <div class="tb-greet">
+      <div class="tb-greet-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg></div>
+      <div class="tb-greet-txt">
+        <span class="tb-hello" id="tb-hello">Good day,</span>
+        <h1 id="tb-name">Admin!</h1>
+      </div>
+      <div class="tb-when">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <span id="tb-date">—</span><b id="tb-time">—</b>
+      </div>
+    </div>
+
+    <div class="tb-tools">
+      <label class="tb-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>
+        <input type="search" id="tb-search-input" placeholder="Search users, messages…" aria-label="Search users and messages" oninput="globalSearch(this.value)"/>
+      </label>
+      <!-- The bell opens a panel rather than jumping straight to a tab: a count
+           with no detail makes you navigate away just to learn what it is about.
+           The panel answers that in place and lets the common case — approving
+           someone — happen without leaving the screen.
+           The "Back to chat" home link that sat here is gone: admins are blocked
+           from the chat portal by design, so it only ever led to a rejection. -->
+      <div class="tb-notif-wrap">
+        <button class="tb-icon" id="tb-bell" aria-label="Notifications"
+                aria-haspopup="dialog" aria-expanded="false" onclick="toggleNotifs(event)">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="tb-dot" id="tb-bell-count" hidden>0</span>
+        </button>
+        <div class="notif-pop" id="notif-pop" role="dialog" aria-label="Notifications" hidden>
+          <div class="notif-head">
+            <span>Notifications</span>
+            <button class="notif-all" onclick="openPendingFromNotifs()">View all</button>
+          </div>
+          <div class="notif-body" id="notif-body"></div>
+        </div>
+      </div>
+      <div class="tb-me" title="Signed in as admin">
+        <span class="tb-av" id="admin-av">A</span>
+        <span class="tb-me-txt"><b id="admin-name-label">Admin</b><small>Administrator</small></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Overview is the default landing tab. The hero chart lives only here;
+         see switchTab() for why it has to be redrawn on activation. -->
+    <div class="tab-panel active" id="tab-overview">
+      <div class="stats-toolbar">
+        <h2><svg class="hi" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg> Activity Overview</h2>
+      </div>
+      <div class="kpi-row">
+        <button type="button" class="stat-card" data-tone="maroon" data-good="up" data-metric="total" aria-pressed="false" onclick="selectMetric('total', this)">
+          <span class="kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5"/><path d="M15 19c0-2 2-3.5 4-3.5"/></svg></span>
+          <div class="slabel" id="lbl-total" data-current="—">Total users</div>
+          <div class="sdelta" id="delta-total" hidden></div>
+          <div class="svalue" id="stat-total">—</div>
+        </button>
+        <button type="button" class="stat-card" data-tone="green" data-good="up" data-metric="online" aria-pressed="false" onclick="selectMetric('online', this)">
+          <span class="kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></span>
+          <div class="slabel" id="lbl-online" data-current="—">Online now</div>
+          <div class="sdelta" id="delta-online" hidden></div>
+          <div class="svalue" id="stat-online">—</div>
+        </button>
+        <button type="button" class="stat-card" data-tone="orange" data-good="up" data-metric="messages" aria-pressed="false" onclick="selectMetric('messages', this)">
+          <span class="kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5z"/></svg></span>
+          <div class="slabel" id="lbl-messages" data-current="—">Messages</div>
+          <div class="sdelta" id="delta-messages" hidden></div>
+          <div class="svalue" id="stat-messages">—</div>
+        </button>
+        <button type="button" class="stat-card" data-tone="maroon" data-good="up" data-metric="calls" aria-pressed="false" onclick="selectMetric('calls', this)">
+          <span class="kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 1.9.6 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.8.6A2 2 0 0 1 22 16.9z"/></svg></span>
+          <div class="slabel" id="lbl-calls" data-current="—">Voice calls</div>
+          <div class="sdelta" id="delta-calls" hidden></div>
+          <div class="svalue" id="stat-calls">—</div>
+        </button>
+        <button type="button" class="stat-card" data-tone="gold" data-good="up" data-metric="groups" aria-pressed="false" onclick="selectMetric('groups', this)">
+          <span class="kpi-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.8"/><path d="M16 3.2a4 4 0 0 1 0 7.6"/></svg></span>
+          <div class="slabel" id="lbl-groups" data-current="—">Group chats</div>
+          <div class="sdelta" id="delta-groups" hidden></div>
+          <div class="svalue" id="stat-groups">—</div>
+        </button>
+      </div>
+
+      <div class="ov-grid">
+        <div class="ov-chart">
+          <div class="ov-head">
+            <div>
+              <h3 class="ov-title">Traffic</h3>
+              <p class="ov-sub">Messages and registered users over time</p>
+            </div>
+            <div class="ov-controls">
+              <div class="ov-legend">
+                <span style="--c:var(--accent);"><i></i>Messages</span>
+                <span style="--c:#E4A0A0;"><i></i>Total Users</span>
+              </div>
+              <div class="range-toggle" id="range-toggle" role="tablist" aria-label="Time range">
+                <button type="button" data-range="day"   class="active">Days</button>
+                <button type="button" data-range="month">Months</button>
+                <button type="button" data-range="year">Year</button>
+              </div>
+            </div>
+          </div>
+          <div class="ov-figure" id="ov-figure">—</div>
+          <div class="ov-figure-lbl">Messages this period</div>
+          <div id="main-chart"></div>
+        </div>
+
+        <div class="ov-side">
+          <div class="ov-panel">
+            <div class="ov-panel-head">
+              <h3 class="ov-panel-title">Online Now <b id="on-count">(0)</b></h3>
+              <button type="button" class="ov-panel-link" onclick="switchTab('users',null,document.getElementById('rail-users'))">View all</button>
+            </div>
+            <div id="on-avatars" class="on-empty">Loading…</div>
+            <div class="qa-grid">
+              <button type="button" class="qa" onclick="switchTab('add',null,document.getElementById('rail-add'))">
+                <svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3 21c0-3.5 3-6 7-6"/><path d="M17 14v6M14 17h6"/></svg>Add user</button>
+              <button type="button" class="qa" onclick="switchTab('logs',null,document.getElementById('rail-logs'))">
+                <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Audit logs</button>
+              <button type="button" class="qa" onclick="switchTab('monitor',null,document.getElementById('rail-monitor'))">
+                <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 7v5l3 2"/><path d="M22 4l-3 3-2-2"/></svg>Logins</button>
+              <button type="button" class="qa" onclick="switchTab('feedback',null,document.getElementById('rail-feedback'))">
+                <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5z"/></svg>Feedback</button>
+            </div>
+            <!-- This is the only entry point to the Recent Messages panel — it has
+                 no rail button, so before this it was unreachable. -->
+            <button type="button" class="qa qa-wide" onclick="switchTab('messages',null,null)">
+              <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5z"/></svg>View recent messages</button>
+          </div>
+
+          <div class="ov-panel">
+            <div class="ov-panel-head">
+              <h3 class="ov-panel-title">Approved Users <b id="au-count">(0)</b></h3>
+            </div>
+            <div class="au-tabs" role="group" aria-label="Filter users by role">
+              <button type="button" class="au-tab active" onclick="filterApproved('all',this)">All</button>
+              <button type="button" class="au-tab" onclick="filterApproved('student',this)">Students</button>
+              <button type="button" class="au-tab" onclick="filterApproved('faculty',this)">Faculty</button>
+              <button type="button" class="au-tab" onclick="filterApproved('admin',this)">Admins</button>
+            </div>
+            <div class="au-list" id="au-list"><p class="au-empty">Loading…</p></div>
+            <div class="au-foot">
+              <span class="au-shown" id="au-shown"></span>
+              <button type="button" class="ov-panel-link" onclick="switchTab('users',null,document.getElementById('rail-users'))">View All Users →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="tabs" style="display:none;">
+      <button class="tab-btn active" id="tab-btn-pending"><span class="badge-count" id="pending-count">0</span></button>
+    </div>
+
+    <div class="tab-panel" id="tab-pending">
+      <div class="card">
+        <div class="card-header">
+          <h3><svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Pending Account Requests</h3>
+          <button class="btn-sm btn-warning" onclick="loadPending()"><svg class="bi" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Refresh</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Date Joined</th><th>Actions</th></tr></thead>
+          <tbody id="pending-tbody"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+        </table>
+        <div class="pager" id="pending-pager"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-users">
+      <div class="card">
+        <div class="card-header">
+          <h3><svg class="hi" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5"/><path d="M15 19c0-2 2-3.5 4-3.5"/></svg>Approved Users</h3>
+          <input type="text" id="search-users" class="search-input" aria-label="Search approved users" placeholder="Search users…" oninput="filterUsers()" style="width:220px;"/>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Account</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+          <tbody id="users-tbody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-groups">
+      <div class="card">
+        <div class="card-header">
+          <h3><svg class="hi" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.8"/></svg>Group Chats</h3>
+          <button class="btn-sm btn-warning" onclick="loadGroups()"><svg class="bi" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Refresh</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Group</th><th>Created by</th><th>Members</th><th>Created</th><th>Actions</th></tr></thead>
+          <tbody id="groups-tbody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-add">
+      <div class="card">
+        <div class="card-header"><h3><svg class="hi" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M3 21c0-3.5 3-6 7-6"/><path d="M19 14v6M16 17h6"/></svg>Add New User (Pre-approved)</h3></div>
+        <div class="form-grid">
+          <div class="form-group"><label for="new-name">Full Name</label><input type="text" id="new-name" placeholder="e.g. Juan dela Cruz"/></div>
+          <div class="form-group"><label for="new-email">Institutional Email</label><input type="email" id="new-email" placeholder="e.g. juan@cics.msu.edu"/></div>
+          <div class="form-group"><label for="new-password">Password</label><input type="password" id="new-password" placeholder="Set initial password"/></div>
+          <div class="form-group"><label for="new-role">Role</label>
+            <select id="new-role">
+              <option value="student">Student</option>
+              <option value="faculty">Faculty</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="form-full">
+            <button class="btn-add" onclick="addUser()"><svg class="bi" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M3 21c0-3.5 3-6 7-6"/><path d="M19 14v6M16 17h6"/></svg>Add User to System</button>
+            <p class="form-success" id="add-success"></p>
+            <p class="form-error"   id="add-error"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-logs">
+      <div class="card">
+        <div class="card-header"><h3><svg class="hi" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Audit Logs</h3><button class="btn-sm" id="backup-btn" onclick="runBackup()" style="background:var(--gold-soft);color:#8A5300;border:1px solid var(--gold);"><svg class="bi" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download backup</button><button class="btn-sm btn-warning" onclick="loadLogs()"><svg class="bi" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Refresh</button></div>
+        <div class="log-filters">
+          <label class="lf-field"><span>Action</span>
+            <select id="log-action" onchange="logPage=1;loadLogs()"><option value="">All actions</option></select>
+          </label>
+          <label class="lf-field"><span>From</span>
+            <input type="date" id="log-from" onchange="logPage=1;loadLogs()"/>
+          </label>
+          <label class="lf-field"><span>To</span>
+            <input type="date" id="log-to" onchange="logPage=1;loadLogs()"/>
+          </label>
+          <label class="lf-field lf-grow"><span>Search</span>
+            <input type="search" id="log-q" placeholder="name, action or detail…" oninput="logSearchDebounced()"/>
+          </label>
+          <!-- ~70% of this table is the admin's own VIEW_* reads. Without a way
+               to drop them, the first page of any investigation is your own
+               browsing history. -->
+          <label class="lf-check">
+            <input type="checkbox" id="log-security" onchange="logPage=1;loadLogs()"/>
+            <span>Security events only</span>
+          </label>
+          <button class="btn-sm" type="button" onclick="resetLogFilters()">Clear</button>
+        </div>
+        <div id="logs-list"><p class="empty">Loading…</p></div>
+        <div class="pager" id="logs-pager"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-monitor">
+      <div class="card">
+        <div class="card-header">
+          <h3><svg class="hi" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 7v5l3 2"/><path d="M22 4l-3 3-2-2"/></svg>Login Monitor</h3>
+          <button class="btn-sm btn-warning" onclick="loadLoginActivity()"><svg class="bi" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Refresh</button>
+        </div>
+        <p class="empty" style="text-align:left;margin:-4px 0 14px;">Per-user login records — successful logins, failed attempts, and last sign-in. Compiled from the security audit log.</p>
+        <div id="monitor-grid" class="monitor-grid"><p class="empty">Loading…</p></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-messages">
+      <!-- Sent through POST /api/admin/broadcast; admin.html opens no socket. -->
+      <div class="card">
+        <div class="card-header">
+          <h3><svg class="hi" viewBox="0 0 24 24"><path d="M11 5L4 9v6l7 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8 8 0 0 1 0 12"/></svg>Send an Announcement</h3>
+        </div>
+        <p class="bc-note">Posted to CICS Chat and pushed to everyone signed in. It cannot be recalled.</p>
+        <textarea id="bc-text" class="bc-text" aria-label="Broadcast message" rows="3" maxlength="500"
+                  placeholder="e.g. System maintenance this Saturday, 8-10 AM."
+                  oninput="updateBroadcastCount()"></textarea>
+        <div class="bc-foot">
+          <span class="bc-count" id="bc-count">0 / 500</span>
+          <span class="set-msg" id="bc-msg" role="status"></span>
+          <button class="btn-add" id="bc-send" onclick="sendBroadcast()">
+            <svg class="bi" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Send to everyone</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3><svg class="hi" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>Recent Messages</h3><button class="btn-sm btn-warning" onclick="loadMessages()"><svg class="bi" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Refresh</button></div>
+        <table>
+          <thead><tr><th>#</th><th>Sender</th><th>Type</th><th>Message</th><th>Time</th></tr></thead>
+          <tbody id="messages-tbody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-feedback">
+      <div class="card">
+        <div class="card-header">
+          <h3><svg class="hi" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>User Feedback — Capstone Evaluation Results</h3>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-sm btn-warning" onclick="loadFeedback()"><svg class="bi" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Refresh</button>
+            <button class="btn-sm" style="background:var(--gold);color:var(--maroon-dark);font-weight:800;" onclick="downloadFeedbackCSV()"><svg class="bi" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export CSV</button>
+          </div>
+        </div>
+
+        <div id="feedback-summary" style="padding:1rem 1.2rem;border-bottom:1.5px solid var(--gold-soft);">
+          <p class="empty">Loading…</p>
+        </div>
+
+        <div style="padding:1rem 1.2rem 0;">
+          <h4 style="font-family:'Cinzel',serif;color:var(--maroon-dark);font-size:.9rem;margin-bottom:.6rem;">All Responses</h4>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Type</th><th>Device</th><th>A</th><th>B</th><th>C</th><th>D</th><th>Overall</th><th>Comment</th><th>Submitted</th><th>Action</th></tr></thead>
+          <tbody id="feedback-tbody"><tr><td colspan="12" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- FEEDBACK DETAIL MODAL -->
+<div id="fb-overlay" style="display:none;position:fixed;inset:0;background:rgba(var(--primary-dark-rgb),.55);z-index:1000;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:16px;width:640px;max-width:95vw;max-height:90vh;overflow-y:auto;padding:1.5rem 1.6rem;border-top:5px solid var(--gold);box-shadow:var(--shadow-lg);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h2 style="font-family:'Cinzel',serif;color:var(--maroon-dark);font-size:1.1rem;">📊 Feedback Detail</h2>
+      <button onclick="closeFeedbackDetail()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--maroon);">✕</button>
+    </div>
+    <div id="fb-detail-body"></div>
+  </div>
+</div>
+
+<div id="modal-overlay"><div class="modal" id="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div></div>
+<div id="admin-toast" role="status" aria-live="polite"></div>
+
+<script>
+let authToken=null, allUsers=[];
+let pollTimers=[]; // setInterval ids from login(), cleared on logout so polling stops
+
+function togglePw(btn, inputId){
+  const input=document.getElementById(inputId);
+  if(!input) return;
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  btn.classList.toggle('is-visible', show);
+  btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+  btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+}
+
+async function login(){
+  const email=document.getElementById('login-email').value.trim();
+  const password=document.getElementById('login-password').value;
+  const errEl=document.getElementById('auth-error');
+  errEl.textContent='';
+  try{
+    const res=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+    const data=await res.json();
+    if(!res.ok) return(errEl.textContent=data.error);
+    authToken=data.token;
+    document.getElementById('admin-name-label').textContent=data.name;
+    document.getElementById('admin-av').textContent=data.name.charAt(0).toUpperCase();
+    setGreeting(data.name);
+    startClock();
+    document.getElementById('auth-screen').style.display='none';
+    // The phone rules are written against #app.open (see the max-width:768px
+    // block). Without this class #app keeps flex-direction:row, the rail takes
+    // width:100% of that row and .admin-main collapses to 0px — the dashboard
+    // was invisible below 900px.
+    document.getElementById('app').classList.add('open');
+    document.getElementById('app').style.display='flex';
+    loadAll();
+    pollTimers.forEach(clearInterval); // a second login must not stack pollers
+    pollTimers=[
+      setInterval(loadPending, 15000),
+      // Auto-refresh online count and users every 5 seconds
+      setInterval(()=>{ loadStats(); loadUsers(); }, 5000)
+    ];
+  }catch{errEl.textContent='Cannot connect to server. Is XAMPP running?';}
+}
+
+function logout(message){
+  // A string means "the server already ended this session"; anything else
+  // (no argument, a click event) is the user pressing Sign Out.
+  const revokedByServer = typeof message==='string';
+  pollTimers.forEach(clearInterval); pollTimers=[];
+  // Revoke the token server-side (bumps token_version); ignore failures so
+  // logout still completes if the server is unreachable.
+  if(authToken && !revokedByServer) fetch('/api/logout',{method:'POST',keepalive:true,headers:{Authorization:`Bearer ${authToken}`}}).catch(()=>{});
+  authToken=null;
+  document.getElementById('auth-error').textContent = revokedByServer ? message : '';
+  document.getElementById('app').style.display='none';
+  document.getElementById('auth-screen').style.display='flex';
+}
+
+async function loadAll(){await Promise.all([loadStats(),loadPending(),loadUsers(),loadLogs(),loadFeedback()]);}
+
+// ── Feedback (capstone survey) ──────────────────────────────────────────────
+const FB_SECTION_LABELS = {
+  a: 'A — System Usability',
+  b: 'B — Functionality',
+  c: 'C — Performance',
+  d: 'D — User Satisfaction'
+};
+
+function fbInterp(mean){
+  if(mean>=4.5)  return {label:'Strongly Agree',  color:'#166534'};
+  if(mean>=3.5)  return {label:'Agree',           color:'#15803D'};
+  if(mean>=2.5)  return {label:'Neutral',         color:'#A16207'};
+  if(mean>=1.5)  return {label:'Disagree',        color:'#C2410C'};
+  return            {label:'Strongly Disagree', color:'#dc2626'};
+}
+
+function fbBar(label, mean, opts={}){
+  const m = Number(mean) || 0;
+  const pct = Math.max(0, Math.min(100, (m/5)*100));
+  const interp = fbInterp(m);
+  const showInterp = opts.showInterp !== false;
+  return `
+    <div style="display:flex;align-items:center;gap:10px;margin:6px 0;">
+      <div style="width:160px;font-size:.8rem;font-weight:700;color:var(--text-dark);flex-shrink:0;">${label}</div>
+      <div style="flex:1;background:var(--gray-100);border-radius:20px;height:12px;overflow:hidden;border:1px solid var(--gray-200);">
+        <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--maroon),${interp.color});transition:width .5s;"></div>
+      </div>
+      <div style="width:48px;text-align:right;font-size:.82rem;font-weight:800;color:var(--maroon);">${m.toFixed(2)}</div>
+      ${showInterp?`<div style="width:120px;font-size:.72rem;color:${interp.color};font-weight:700;">${interp.label}</div>`:''}
+    </div>`;
+}
+
+async function loadFeedback(){
+  try{
+    const res=await fetch('/api/admin/survey',{headers:{Authorization:`Bearer ${authToken}`}});
+    if(!res.ok) return;
+    const data=await res.json();
+    feedbackRows=Array.isArray(data.responses)?data.responses:[];
+    const responses=feedbackRows;
+    const summary=data.summary||{};
+
+    // Rail badge
+    const railBadge=document.getElementById('rail-feedback-count');
+    if(responses.length){
+      railBadge.textContent=responses.length;
+      railBadge.style.display='inline-block';
+    } else {
+      railBadge.style.display='none';
+    }
+
+    // Summary block
+    const sumEl=document.getElementById('feedback-summary');
+    if(!responses.length){
+      sumEl.innerHTML='<p class="empty">No feedback responses yet. Share <code>/feedback.html</code> with respondents.</p>';
+    } else {
+      const overall=Number(summary.avg_overall)||0;
+      const interp=fbInterp(overall);
+      sumEl.innerHTML=`
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:1.2rem;align-items:center;">
+          <div style="background:linear-gradient(135deg,var(--maroon-dark),var(--maroon-light));color:#fff;border-radius:12px;padding:1.1rem;text-align:center;">
+            <div style="font-family:'Cinzel',serif;font-size:2.3rem;font-weight:700;color:var(--gold-bright);">${overall.toFixed(2)}</div>
+            <div style="font-size:.74rem;color:rgba(255,255,255,.7);">Overall Weighted Mean / 5.00</div>
+            <div style="font-size:.85rem;font-weight:800;color:var(--gold-bright);margin-top:.3rem;">${interp.label}</div>
+            <div style="font-size:.7rem;color:rgba(255,255,255,.6);margin-top:.4rem;">${summary.total} respondent${summary.total>1?'s':''}</div>
+            <!-- The qualitative sample size. Chapter 4 quotes comments, so how
+                 many there are to quote from belongs next to the mean. -->
+            <div style="font-size:.7rem;color:var(--gold);margin-top:.15rem;">${responses.filter(r=>r.notes).length} left a comment</div>
+          </div>
+          <div>
+            <h4 style="font-family:'Cinzel',serif;color:var(--maroon-dark);font-size:.85rem;margin-bottom:.5rem;">Aggregate by Capstone Section</h4>
+            ${fbBar(FB_SECTION_LABELS.a, summary.avg_a)}
+            ${fbBar(FB_SECTION_LABELS.b, summary.avg_b)}
+            ${fbBar(FB_SECTION_LABELS.c, summary.avg_c)}
+            ${fbBar(FB_SECTION_LABELS.d, summary.avg_d)}
+          </div>
+        </div>`;
+    }
+
+    // Table
+    renderFeedbackRows(responses);
+  }catch(err){console.error('loadFeedback',err);}
+}
+
+// Split out so the top-bar search can re-render a filtered subset without
+// refetching or disturbing the summary block above the table.
+function renderFeedbackRows(responses){
+    const tbody=document.getElementById('feedback-tbody');
+    if(!responses.length){
+      tbody.innerHTML='<tr><td colspan="12" class="empty">No responses match</td></tr>';
+      return;
+    }
+    tbody.innerHTML=responses.map((r,i)=>`
+      <tr>
+        <td style="color:var(--text-light);font-size:.8rem">${i+1}</td>
+        <td><strong style="color:var(--maroon-dark)">${esc(r.respondent_name||'Anonymous')}</strong></td>
+        <td style="color:var(--text-mid);font-size:.78rem">${esc(r.respondent_type)}</td>
+        <td style="color:var(--text-mid);font-size:.78rem">${esc(r.device)}</td>
+        <td>${Number(r.mean_a).toFixed(2)}</td>
+        <td>${Number(r.mean_b).toFixed(2)}</td>
+        <td>${Number(r.mean_c).toFixed(2)}</td>
+        <td>${Number(r.mean_d).toFixed(2)}</td>
+        <td><strong style="color:var(--maroon)">${Number(r.overall).toFixed(2)}</strong></td>
+        <td>${r.notes
+          ? `<span class="fb-note-dot" title="${esc(r.notes)}"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5z"/></svg></span>`
+          : '<span class="fb-note-none">—</span>'}</td>
+        <td style="color:var(--text-light);font-size:.76rem">${new Date(r.created_at).toLocaleString()}</td>
+        <td><button class="btn-sm btn-warning" onclick="viewFeedbackDetail(${r.id})"><svg class="bi" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>View</button></td>
+      </tr>`).join('');
+}
+
+async function viewFeedbackDetail(id){
+  try{
+    const res=await fetch('/api/admin/survey/'+id,{headers:{Authorization:`Bearer ${authToken}`}});
+    if(!res.ok) return alert('Could not load response');
+    const r=await res.json();
+    const overall=Number(r.overall)||0;
+    const interp=fbInterp(overall);
+
+    // Per-question rendering uses the scores_json which is sectionScores={a:{title,scores,mean},...}
+    let perQ='';
+    for(const sec of ['a','b','c','d']){
+      const s=r.scores?.[sec];
+      if(!s) continue;
+      perQ+=`<div style="margin:1rem 0 .4rem;font-family:'Cinzel',serif;color:var(--maroon-dark);font-size:.82rem;border-bottom:1px solid var(--gold-soft);padding-bottom:.3rem;">${FB_SECTION_LABELS[sec]} <span style="color:var(--text-light);font-weight:400;font-size:.72rem;">(mean ${Number(s.mean).toFixed(2)})</span></div>`;
+      perQ+=fbBar('Section mean', s.mean);
+      if(Array.isArray(s.scores)){
+        perQ+='<div style="margin-top:.4rem;">';
+        s.scores.forEach((sc,i)=>{
+          perQ+=fbBar('Q'+(i+1), sc, {showInterp:false});
+        });
+        perQ+='</div>';
+      }
+    }
+
+    document.getElementById('fb-detail-body').innerHTML=`
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem 1rem;background:var(--gold-soft);border:1px solid var(--gold);border-radius:10px;padding:.8rem 1rem;margin-bottom:1rem;font-size:.82rem;">
+        <div><strong>Name:</strong> ${esc(r.respondent_name||'Anonymous')}</div>
+        <div><strong>Type:</strong> ${esc(r.respondent_type)}</div>
+        <div><strong>Device:</strong> ${esc(r.device)}</div>
+        <div><strong>Date:</strong> ${r.response_date? new Date(r.response_date).toLocaleDateString():'—'}</div>
+        <div style="grid-column:1/-1;color:var(--text-mid);font-size:.74rem;"><strong>Submitted:</strong> ${new Date(r.created_at).toLocaleString()}</div>
+      </div>
+      <div style="background:linear-gradient(135deg,var(--maroon-dark),var(--maroon-light));color:#fff;border-radius:12px;padding:1rem;text-align:center;margin-bottom:.6rem;">
+        <div style="font-family:'Cinzel',serif;font-size:2rem;font-weight:700;color:var(--gold-bright);">${overall.toFixed(2)}</div>
+        <div style="font-size:.72rem;color:rgba(255,255,255,.7);">Overall Weighted Mean / 5.00</div>
+        <div style="font-size:.85rem;font-weight:800;color:var(--gold-bright);margin-top:.3rem;">${interp.label}</div>
+      </div>
+      ${r.notes ? `
+      <h4 style="font-family:'Cinzel',serif;color:var(--maroon-dark);font-size:.85rem;margin:.8rem 0 .3rem;">In their own words</h4>
+      <blockquote style="margin:0 0 .8rem;padding:.75rem .9rem;background:var(--gold-soft);border-left:3px solid var(--gold);border-radius:0 10px 10px 0;font-size:.86rem;line-height:1.6;color:var(--text-dark);white-space:pre-wrap;">${esc(r.notes)}</blockquote>` : ''}
+      <h4 style="font-family:'Cinzel',serif;color:var(--maroon-dark);font-size:.85rem;margin:.8rem 0 .3rem;">Section Means</h4>
+      ${fbBar(FB_SECTION_LABELS.a, r.mean_a)}
+      ${fbBar(FB_SECTION_LABELS.b, r.mean_b)}
+      ${fbBar(FB_SECTION_LABELS.c, r.mean_c)}
+      ${fbBar(FB_SECTION_LABELS.d, r.mean_d)}
+      <h4 style="font-family:'Cinzel',serif;color:var(--maroon-dark);font-size:.85rem;margin:1rem 0 .3rem;">Per-Question Breakdown</h4>
+      ${perQ || '<p class="empty">No per-question data stored for this response.</p>'}
+      <div style="background:var(--gray-100);border-radius:8px;padding:.7rem;font-size:.72rem;color:var(--text-mid);line-height:1.6;margin-top:1rem;">
+        <strong style="color:var(--maroon-dark);">Likert Interpretation:</strong>
+        4.50–5.00 Strongly Agree · 3.50–4.49 Agree · 2.50–3.49 Neutral · 1.50–2.49 Disagree · 1.00–1.49 Strongly Disagree
+      </div>`;
+    document.getElementById('fb-overlay').style.display='flex';
+  }catch(err){console.error(err);alert('Server error');}
+}
+
+function closeFeedbackDetail(){
+  document.getElementById('fb-overlay').style.display='none';
+}
+
+async function downloadFeedbackCSV(){
+  try{
+    const res=await fetch('/api/admin/survey.csv',{headers:{Authorization:`Bearer ${authToken}`}});
+    if(!res.ok) return alert('Export failed');
+    const blob=await res.blob();
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download='msukaip-feedback.csv';document.body.appendChild(a);a.click();a.remove();
+    URL.revokeObjectURL(url);
+  }catch{alert('Network error');}
+}
+
+// Close fb modal on overlay click
+document.addEventListener('click',e=>{
+  const ov=document.getElementById('fb-overlay');
+  if(ov && e.target===ov) closeFeedbackDetail();
+});
+
+// ── Stat tiles + hero chart ──────────────────────────────────────────────
+const SPARK_RANGE_KEY   = 'admin:statsRange:v1';
+const MONTH_ABBR = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const RANGE_CFG = {
+  day:   { points: 10, stepMs: 24*60*60*1000,         label: t => String(new Date(t).getDate()).padStart(2,'0') },
+  month: { points: 12, stepMs: 30*24*60*60*1000,      label: t => MONTH_ABBR[new Date(t).getMonth()] },
+  year:  { points: 6,  stepMs: 365*24*60*60*1000,     label: t => String(new Date(t).getFullYear()) }
+};
+let currentRange = (() => { try { const r = localStorage.getItem(SPARK_RANGE_KEY); return RANGE_CFG[r] ? r : 'day'; } catch { return 'day'; } })();
+let lastStats = null;
+async function setStatsRange(range){
+  if (!RANGE_CFG[range] || range === currentRange) return;
+  currentRange = range;
+  try { localStorage.setItem(SPARK_RANGE_KEY, range); } catch {}
+  document.querySelectorAll('#range-toggle button').forEach(b => b.classList.toggle('active', b.dataset.range === range));
+  await refreshOverview();
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const toggle = document.getElementById('range-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-range]');
+      if (btn) setStatsRange(btn.dataset.range);
+    });
+    toggle.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.range === currentRange));
+  }
+});
+// Re-render on window resize so the hero chart's viewBox keeps matching
+// the container's pixel width — otherwise stretching returns.
+let _chartResizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(_chartResizeTimer);
+  _chartResizeTimer = setTimeout(() => { if (lastStats) refreshOverview(); }, 150);
+});
+
+// Parse a server bucket-label ("YYYY-MM-DD", "YYYY-MM", or "YYYY") back to a Date
+// so the rendering pipeline (which expects {t,v} points) can format axis labels.
+function parseBucketLabel(label, range){
+  if (range === 'year') return new Date(Number(label), 0, 1);
+  if (range === 'month'){ const [y,m] = label.split('-').map(Number); return new Date(y, (m||1)-1, 1); }
+  const [y,m,d] = label.split('-').map(Number); return new Date(y||1970, (m||1)-1, d||1);
+}
+function renderTrendFallback() {
+  // Used when /trends is unavailable — seeds the hero chart so it still draws a
+  // curve rather than blank space. Uses lastStats as the anchor value.
+  const s = lastStats || {};
+  // Keep the hero chart populated so it never renders as an empty panel.
+  renderMainChart(
+    seedHistory('totalMessages', s.totalMessages ?? 0, currentRange),
+    seedHistory('totalUsers',    s.totalUsers    ?? 0, currentRange)
+  );
+}
+// ── Metric selection ────────────────────────────────────────────────────────
+// Clicking a KPI tile plots that metric alone. selectedMetric is module state,
+// NOT read from the DOM, because loadStats() calls refreshOverview() every 5
+// seconds — if the choice lived only in a class, every tick would reset it.
+//
+// `kind` matters: total/messages/calls/groups are running totals that only
+// climb, while `online` is a point-in-time count that rises and falls. The
+// caption says which, so a snapshot is never read as a cumulative figure.
+const METRICS = {
+  total:    { series:'totalUsers',    title:'Total users',  cap:'Registered accounts to date', kind:'cumulative', tone:'#E4A0A0' },
+  online:   { series:'onlineUsers',   title:'Online now',   cap:'Users active in each period', kind:'snapshot',   tone:'#5FD3A0' },
+  messages: { series:'totalMessages', title:'Messages',     cap:'Messages sent to date',       kind:'cumulative', tone:'#E8A030' },
+  calls:    { series:'totalCalls',    title:'Voice calls',  cap:'Calls placed to date',        kind:'cumulative', tone:'#F0B45C' },
+  groups:   { series:'totalGroups',   title:'Group chats',  cap:'Groups created to date',      kind:'cumulative', tone:'#C9861F' },
+};
+let selectedMetric = null;   // null = the default two-series comparison
+
+function selectMetric(metric, btn){
+  // Clicking the active tile clears it, back to the Messages/Users comparison.
+  selectedMetric = (selectedMetric === metric) ? null : metric;
+  document.querySelectorAll('.kpi-row .stat-card').forEach(b => {
+    const on = b.dataset.metric === selectedMetric;
+    b.classList.toggle('selected', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  if (btn && !selectedMetric) btn.blur();
+  refreshOverview();
+}
+
+// Title, caption, figure and legend all follow the selection — otherwise the
+// chart would plot one thing while its own heading described another.
+function applyChartLabels(data){
+  const t = document.querySelector('.ov-title');
+  const sub = document.querySelector('.ov-sub');
+  const legend = document.querySelector('.ov-legend');
+  const figLbl = document.querySelector('.ov-figure-lbl');
+  const m = selectedMetric && METRICS[selectedMetric];
+  if (m) {
+    t.textContent = m.title;
+    sub.textContent = m.cap;
+    figLbl.textContent = m.kind === 'snapshot' ? 'Latest reading' : 'Total this period';
+    legend.innerHTML = `<span style="--c:${m.tone};"><i></i>${esc(m.title)}</span>`;
+    const fig = document.getElementById('ov-figure');
+    const arr = data && data[m.series];
+    if (fig && Array.isArray(arr)) fig.textContent = fmtCompact(arr.at(-1) ?? 0);
+  } else {
+    t.textContent = 'Traffic';
+    sub.textContent = 'Messages and registered users over time';
+    figLbl.textContent = 'Messages this period';
+    legend.innerHTML = '<span style="--c:var(--accent);"><i></i>Messages</span>' +
+                       '<span style="--c:#E4A0A0;"><i></i>Total Users</span>';
+  }
+}
+
+async function refreshOverview(){
+  try {
+    const res = await fetch(`/api/admin/stats/trends?range=${encodeURIComponent(currentRange)}`, { headers:{ Authorization:`Bearer ${authToken}` } });
+    if (!res.ok) {
+      console.warn(`[overview] /trends returned ${res.status} — falling back to seeded curves. Restart the server to enable real data.`);
+      renderTrendFallback();
+      return;
+    }
+    const data = await res.json();
+    if (!data || !Array.isArray(data.labels) || data.labels.length === 0) {
+      console.warn('[overview] /trends returned no buckets — using fallback.');
+      renderTrendFallback();
+      return;
+    }
+    const mk = arr => data.labels.map((lb, i) => ({ t: parseBucketLabel(lb, data.range).getTime(), v: Number(arr[i])||0 }));
+    const cards = [
+      { lblId:'lbl-total',    valId:'stat-total',    deltaId:'delta-total',    good:'up', series: mk(data.totalUsers),    current: data.totalUsers.at(-1) ?? 0 },
+      { lblId:'lbl-online',   valId:'stat-online',   deltaId:'delta-online',   good:'up', series: mk(data.onlineUsers),   current: data.onlineUsers.at(-1) ?? 0 },
+      { lblId:'lbl-messages', valId:'stat-messages', deltaId:'delta-messages', good:'up', series: mk(data.totalMessages), current: data.totalMessages.at(-1) ?? 0 },
+      { lblId:'lbl-calls',    valId:'stat-calls',    deltaId:'delta-calls',    good:'up', series: mk(data.totalCalls),    current: data.totalCalls.at(-1) ?? 0 },
+    ];
+    for (const c of cards) {
+      // data-current drives the visible figure via .slabel::after — compact it
+      // so a five-digit count can't widen the tile.
+      const lbl = document.getElementById(c.lblId); if (lbl) lbl.dataset.current = fmtCompact(c.current);
+      const val = document.getElementById(c.valId); if (val) val.textContent = c.current;
+      renderDelta(c.deltaId, c.series, c.good);
+    }
+    // Group chats: /trends carries no group series, so this tile shows the live
+    // count from /stats with no delta rather than a made-up one.
+    const gl = document.getElementById('lbl-groups');
+    if (gl) gl.dataset.current = fmtCompact(lastStats?.totalGroups ?? 0);
+    // Hero chart. One series when a tile is selected, otherwise the default
+    // messages-against-users comparison.
+    applyChartLabels(data);
+    if (selectedMetric && data[METRICS[selectedMetric].series]) {
+      renderMainChart(mk(data[METRICS[selectedMetric].series]), null);
+    } else {
+      renderMainChart(mk(data.totalMessages), mk(data.totalUsers));
+    }
+  } catch (e) {
+    console.error('[overview] refresh failed:', e);
+    renderTrendFallback();
+  }
+}
+// Tiny seeded PRNG so each metric gets a stable but distinct shape on first load.
+function seedRand(seed){
+  let s = 0; for (let i=0;i<seed.length;i++) s = (s*31 + seed.charCodeAt(i)) | 0;
+  return () => { s = (s * 1664525 + 1013904223) | 0; return ((s >>> 0) / 0xFFFFFFFF); };
+}
+function seedHistory(key, value, range){
+  const cfg = RANGE_CFG[range] || RANGE_CFG.day;
+  const v = Math.max(0, Number(value) || 0);
+  const rand = seedRand(key + ':' + range);
+  const now = Date.now();
+  const N = cfg.points;
+  const out = [];
+  for (let i = N - 1; i >= 0; i--){
+    const swing  = Math.max(1.5, v * 0.3);
+    const wave   = Math.sin((N - i) * 0.85 + rand()*2) * swing;
+    const wave2  = Math.cos((N - i) * 0.35 + rand()*2) * swing * 0.5;
+    const jitter = (rand() - 0.5) * swing * 0.35;
+    const pv     = Math.max(0, Math.round(v + wave + wave2 + jitter));
+    out.push({ t: now - i * cfg.stepMs, v: pv });
+  }
+  out[out.length - 1] = { t: now, v };
+  return out;
+}
+// Hero chart for the Activity Overview: two series on one set of axes, each
+// with a soft area fill, plus a callout pinned to the latest point of the
+// primary series. Catmull-Rom smoothing over a shared y-scale, with both
+// series share one y-scale so their relative size is honest.
+// Last series handed to the chart, kept so switchTab() can redraw it.
+let _chartSeries = null, _chartStale = false;
+
+function renderMainChart(seriesA, seriesB){
+  // The selected tile's tone, so the line and the tile are visibly one thing.
+  const TONE = (selectedMetric && METRICS[selectedMetric]) ? METRICS[selectedMetric].tone : '#FFD24A';
+  const el = document.getElementById('main-chart');
+  if (!el) return;
+  _chartSeries = { a: seriesA, b: seriesB };
+  const rect = el.getBoundingClientRect();
+  // The Overview panel is display:none whenever another tab is open, and
+  // loadStats() refreshes on a 5s interval regardless. A hidden element
+  // measures 0, and the `|| 620` fallback below would then bake a 620px width
+  // into the viewBox — the chart comes back stretched rather than blank, which
+  // is harder to spot. Skip the draw and let switchTab('overview') redo it.
+  if (!rect.width) { _chartStale = true; return; }
+  const norm = s => (Array.isArray(s) && s.length) ? (s.length === 1 ? [s[0], s[0]] : s) : [{t:Date.now(),v:0},{t:Date.now(),v:0}];
+  const A = norm(seriesA);
+  // seriesB is optional. When a KPI tile is selected the chart plots one metric,
+  // and normalising a null second series would draw a flat line along zero and
+  // drag the y-scale down with it.
+  const hasB = Array.isArray(seriesB) && seriesB.length > 0;
+  const B = hasB ? norm(seriesB) : [];
+  const W = Math.max(240, Math.round(rect.width || 620));
+  const H = Math.max(150, Math.round(rect.height || 200));
+  // PAD_L is wider than PAD_X: the y-axis values live in that gutter, so the
+  // plot has to start clear of them rather than under them.
+  const PAD_L = 34, PAD_X = 10, PAD_TOP = 26, PAD_BOTTOM = 20;
+  const all = A.concat(B).map(p => Number(p.v) || 0);
+  const min = Math.min(...all), max = Math.max(...all);
+  const flat = max === min, range = flat ? 1 : (max - min);
+  const chartH = H - PAD_TOP - PAD_BOTTOM;
+  const yFor = v => flat ? (PAD_TOP + chartH/2) : (PAD_TOP + (1 - ((Number(v)||0) - min) / range) * chartH);
+  const coordsOf = s => { const step = (W - PAD_L - PAD_X) / (s.length - 1 || 1);
+    return s.map((p,i) => ({ x: PAD_L + i*step, y: yFor(p.v) })); };
+  const pathOf = c => { let d = `M ${c[0].x} ${c[0].y}`;
+    for (let i=1;i<c.length;i++){ const p0=c[i-1], p1=c[i], cx=(p0.x+p1.x)/2;
+      d += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`; } return d; };
+  const cA = coordsOf(A), cB = hasB ? coordsOf(B) : [];
+  const dA = pathOf(cA), dB = hasB ? pathOf(cB) : '';
+  const base = H - PAD_BOTTOM;
+  const areaOf = (d,c) => `${d} L ${c[c.length-1].x} ${base} L ${c[0].x} ${base} Z`;
+  // Horizontal guide lines give the eye something to measure against.
+  const grid = [0,.25,.5,.75,1].map(f => { const y = PAD_TOP + f*chartH;
+    return `<line x1="${PAD_L}" y1="${y}" x2="${W-PAD_X}" y2="${y}" stroke="rgba(247,237,220,.07)" stroke-width="1"/>`; }).join('');
+  // Y-axis values on the same fractions as the gridlines, so a reader can put a
+  // magnitude on the curve instead of only seeing its shape. Rounded because
+  // fractional counts are meaningless here; tabular so the column aligns.
+  const yTicks = [0,.25,.5,.75,1].map(f => {
+    const v = Math.round(flat ? max : (max - f*range));
+    const topPct = ((PAD_TOP + f*chartH) / H) * 100;
+    return `<span style="top:${topPct}%">${v}</span>`;
+  }).join('');
+  const last = cA[cA.length-1];
+  const lastVal = A[A.length-1].v;
+  const dotsA = cA.map(c => `<circle cx="${c.x}" cy="${c.y}" r="3" fill="#2A1400" stroke="${TONE}" stroke-width="2"/>`).join('');
+  const fmt = (RANGE_CFG[currentRange] || RANGE_CFG.day).label;
+  const axis = A.map(p => `<span>${fmt(p.t)}</span>`).join('');
+  el.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="100%">
+      <defs>
+        <linearGradient id="mcA" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${TONE}" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="${TONE}" stop-opacity="0.02"/>
+        </linearGradient>
+        <linearGradient id="mcB" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#E4A0A0" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#E4A0A0" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>
+      ${grid}
+      ${hasB ? `<path d="${areaOf(dB,cB)}" fill="url(#mcB)"/>
+      <path d="${dB}" fill="none" stroke="#E4A0A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>` : ''}
+      <path d="${areaOf(dA,cA)}" fill="url(#mcA)"/>
+      <path d="${dA}" fill="none" stroke="${TONE}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      ${dotsA}
+    </svg>
+    <div class="mc-yaxis">${yTicks}</div>
+    <div class="mc-badge" style="left:${(last.x/W)*100}%;top:${(last.y/H)*100}%;">${lastVal}</div>
+    <div class="mc-cross" id="mc-cross"><i id="mc-cross-dot"></i></div>
+    <div class="mc-tip" id="mc-tip"></div>
+    <div class="mc-axis">${axis}</div>
+    <div class="mc-hit" id="mc-hit"></div>`;
+  const fig = document.getElementById('ov-figure');
+  if (fig) fig.textContent = lastVal;
+  wireScrub(el, A, B, cA, cB, W, H);
+}
+
+// Hover scrubbing: snap to the nearest bucket, move the crosshair there and
+// name both series in the readout. Snapping (rather than following the pointer
+// freely) means the number under the cursor is always a real data point.
+function wireScrub(el, A, B, cA, cB, W, H){
+  const hit = el.querySelector('#mc-hit');
+  const cross = el.querySelector('#mc-cross');
+  const dot = el.querySelector('#mc-cross-dot');
+  const tip = el.querySelector('#mc-tip');
+  if (!hit || !cross || !tip) return;
+  const fmt = (RANGE_CFG[currentRange] || RANGE_CFG.day).label;
+  const move = ev => {
+    const r = hit.getBoundingClientRect();
+    const px = ((ev.clientX - r.left) / (r.width || 1)) * W;   // pointer in viewBox units
+    let i = 0, best = Infinity;
+    cA.forEach((c, idx) => { const d = Math.abs(c.x - px); if (d < best) { best = d; i = idx; } });
+    const xPct = (cA[i].x / W) * 100;
+    cross.style.left = xPct + '%';
+    if (dot) dot.style.top = (cA[i].y / H) * 100 + '%';
+    tip.style.left = xPct + '%';
+    tip.style.top  = (cA[i].y / H) * 100 + '%';
+    tip.innerHTML = `${esc(fmt(A[i].t))} · <b>${A[i].v}</b> msg · <s>${(B[i]||{}).v ?? 0}</s> users`;
+    el.classList.add('scrub');
+  };
+  hit.addEventListener('pointermove', move);
+  hit.addEventListener('pointerdown', move);          // tap works on touch too
+  hit.addEventListener('pointerleave', () => el.classList.remove('scrub'));
+}
+
+async function loadStats(){
+  try{
+    const sentToken=authToken;
+    const res=await fetch('/api/admin/stats',{headers:{Authorization:`Bearer ${sentToken}`}});
+    // loadStats is polled every 5s, so this one check notices a revoked or
+    // expired token quickly without touching every fetch call site. The token
+    // comparison ignores a late reply to a poll sent before a fresh login.
+    if(res.status===401 && sentToken===authToken) return logout('Your session ended. Please sign in again.');
+    const data=await res.json();
+    lastStats = data;
+    // Update the live current values; the hero chart series come from /trends.
+    const live = [
+      ['stat-total',    'lbl-total',    data.totalUsers],
+      ['stat-online',   'lbl-online',   data.onlineUsers],
+      ['stat-messages', 'lbl-messages', data.totalMessages],
+      ['stat-calls',    'lbl-calls',    data.totalCalls],
+    ];
+    for (const [valId, lblId, raw] of live) {
+      const v = raw ?? 0;
+      const valEl = document.getElementById(valId); if (valEl) valEl.textContent = v;
+      const lbl = document.getElementById(lblId); if (lbl) lbl.dataset.current = v;
+    }
+    await refreshOverview();
+  }catch{}
+}
+
+async function loadPending(){
+  try{
+    const res=await fetch('/api/admin/pending',{headers:{Authorization:`Bearer ${authToken}`}});
+    const users=pendingUsers=await res.json();
+    const badge=document.getElementById('pending-count');
+    const railBadge=document.getElementById('rail-pending-count');
+    const bell=document.getElementById('tb-bell-count');
+    if(users.length>0){
+      badge.textContent=users.length;badge.style.display='inline-block';
+      railBadge.textContent=users.length;railBadge.style.display='inline-block';
+      // The top-bar bell counts the same queue, so it can't drift from the rail.
+      if(bell){ bell.textContent=users.length>99?'99+':users.length; bell.hidden=false; }
+    } else {
+      badge.style.display='none';
+      railBadge.style.display='none';
+      if(bell) bell.hidden=true;
+    }
+    renderPending();
+    // The bell badge and the panel read the same queue; refresh both together
+    // so they can never disagree about how many are waiting.
+    renderNotifs();
+  }catch(err){console.error(err);}
+}
+
+// ── Stage 5 · pending requests table ───────────────────────────────────────
+let pendingUsers=[], pendingPage=1, pendingTerm='';
+// Rows kept so the top-bar search can re-render a filtered view without
+// re-fetching. Each list owns its own array; there is no shared 'rows'.
+let monitorRows=[], messageRows=[], feedbackRows=[];
+const PENDING_PER_PAGE=10;
+
+// The search filters the DATA, not the visible rows. Hiding rows would only
+// ever search the page you happen to be on.
+function pendingFiltered(){
+  if(!pendingTerm) return pendingUsers;
+  return pendingUsers.filter(u=>
+    `${u.name} ${u.email} ${u.role}`.toLowerCase().includes(pendingTerm));
+}
+
+function renderPending(){
+  const list=pendingFiltered();
+  const pages=Math.max(1,Math.ceil(list.length/PENDING_PER_PAGE));
+  // Approving the last row on the final page would otherwise strand the admin
+  // on an empty page, since loadPending() re-renders straight after.
+  if(pendingPage>pages) pendingPage=pages;
+  const start=(pendingPage-1)*PENDING_PER_PAGE;
+  const slice=list.slice(start,start+PENDING_PER_PAGE);
+  const tb=document.getElementById('pending-tbody');
+  const pager=document.getElementById('pending-pager');
+
+  if(!list.length){
+    tb.innerHTML=`<tr><td colspan="7" class="empty">${pendingTerm
+      ?'No pending requests match this search.'
+      :'✅ No pending requests!<br><span style="font-size:.8rem;">When users register, their requests will appear here for approval.</span>'}</td></tr>`;
+    pager.innerHTML='';
+    return;
+  }
+
+  tb.innerHTML=slice.map((u,i)=>`
+    <tr>
+      <td style="color:var(--text-light);font-size:.8rem">${start+i+1}</td>
+      <td><div class="pu"><span class="av" data-role="${esc(u.role)}">${esc(initials(u.name))}</span><strong>${esc(u.name)}</strong></div></td>
+      <td style="color:var(--text-mid);font-size:.82rem">${esc(u.email)}</td>
+      <td><span class="badge ${esc(u.role)}">${esc(u.role)}</span></td>
+      <td><span class="badge pending">pending</span></td>
+      <td style="color:var(--text-light);font-size:.78rem">${new Date(u.created_at).toLocaleDateString()}</td>
+      <td><div class="row-actions">
+        <button class="btn-sm btn-approve" onclick="approveUser(${u.id})"><svg class="bi" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Approve</button>
+        <button class="btn-sm btn-reject"  onclick="rejectUser(${u.id})"><svg class="bi" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Reject</button>
+      </div></td>
+    </tr>`).join('');
+
+  // First and last page stay reachable; the rest is a window of two either
+  // side of the current page, so 16 pages don't become 16 buttons.
+  const nums=[];
+  for(let p=1;p<=pages;p++){
+    if(p===1||p===pages||Math.abs(p-pendingPage)<=2) nums.push(p);
+    else if(nums[nums.length-1]!=='…') nums.push('…');
+  }
+  pager.innerHTML=`
+    <span class="pager-info">Showing ${start+1}–${start+slice.length} of ${list.length}</span>
+    <span class="pager-btns">
+      <button class="pg" ${pendingPage===1?'disabled':''} onclick="gotoPending(${pendingPage-1})" aria-label="Previous page">‹</button>
+      ${nums.map(n=>n==='…'
+        ?'<span class="pg-gap">…</span>'
+        :`<button class="pg${n===pendingPage?' current':''}"${n===pendingPage?' aria-current="page"':''} onclick="gotoPending(${n})">${n}</button>`).join('')}
+      <button class="pg" ${pendingPage===pages?'disabled':''} onclick="gotoPending(${pendingPage+1})" aria-label="Next page">›</button>
+    </span>`;
+}
+
+function gotoPending(p){ pendingPage=p; renderPending(); }
+
+async function approveUser(id){
+  try{
+    const res=await fetch(`/api/admin/users/${id}/approve`,{method:'PUT',headers:{Authorization:`Bearer ${authToken}`}});
+    const data=await res.json();
+    if(!res.ok) return alert(data.error);
+    // A toast instead of alert(): clearing a long queue no longer means one popup per person.
+    showToast(`Approved ${pendingName(id)}. They can sign in now.`);
+    loadPending();loadUsers();loadStats();
+  }catch{alert('Server error');}
+}
+
+// Name of a pending request by id, for messages ("this request" if not found).
+function pendingName(id){
+  const u=pendingUsers.find(x=>String(x.id)===String(id));
+  return u ? `${u.name} (${u.email})` : 'this request';
+}
+
+async function rejectUser(id){
+  const who=pendingName(id);
+  if(!confirm(`Reject and delete the account request from ${who}?\nThis cannot be undone.`)) return;
+  try{
+    const res=await fetch(`/api/admin/users/${id}/reject`,{method:'DELETE',headers:{Authorization:`Bearer ${authToken}`}});
+    const data=await res.json();
+    if(!res.ok) return alert(data.error);
+    showToast(`Rejected ${who}.`);
+    loadPending();loadStats();
+  }catch{alert('Server error');}
+}
+
+async function loadUsers(){
+  try{
+    const res=await fetch('/api/admin/users',{headers:{Authorization:`Bearer ${authToken}`}});
+    allUsers=await res.json();renderUsers(allUsers);
+    renderOnline(allUsers);renderApproved(allUsers);
+  }catch{}
+}
+
+// ── Stage 4 · the "who" column ─────────────────────────────────────────────
+// First letter of the first two words: "Juan dela Cruz" → "JD".
+function initials(name){
+  const words=String(name||'').trim().split(/\s+/).slice(0,2);
+  return (words.map(w=>w[0]||'').join('')||'?').toUpperCase();
+}
+
+function renderOnline(users){
+  const on=users.filter(u=>u.status==='online');
+  document.getElementById('on-count').textContent=`(${on.length})`;
+  const box=document.getElementById('on-avatars');
+  // An empty state, not a fake row — on a quiet LAN nobody online is normal.
+  if(!on.length){box.className='on-empty';box.textContent='Nobody is online right now.';return;}
+  box.className='on-row';
+  const SHOW=6;
+  box.innerHTML=on.slice(0,SHOW).map(u=>
+    `<span class="on-av" title="${esc(u.name)} — online"><span class="av" data-role="${esc(u.role)}">${esc(initials(u.name))}</span><i class="dot"></i></span>`
+  ).join('')+(on.length>SHOW?`<span class="on-more" title="${on.length-SHOW} more online">+${on.length-SHOW}</span>`:'');
+}
+
+let auFilter='all';
+// Only the first CAP rows are built: loadUsers() re-runs every 5s, and mapping
+// 200+ rows that often is wasted work for a panel you can only see ~6 of.
+// "View All Users →" is the way to the full table.
+const AU_CAP=40;
+
+function renderApproved(users){
+  // Online first, then the server's newest-first order (Array.sort is stable, so
+  // equal keys keep it). Without this the cap hides whoever is actually online:
+  // they're sorted by join date, so an older account never reaches the top 40.
+  const list=(auFilter==='all'?users:users.filter(u=>u.role===auFilter))
+    .slice()                       // copy — allUsers also feeds the main table
+    .sort((a,b)=>(b.status==='online')-(a.status==='online'));
+  const box=document.getElementById('au-list');
+  const keepScroll=box.scrollTop;           // the 5s refresh must not jump the list
+  document.getElementById('au-count').textContent=`(${list.length})`;
+  document.getElementById('au-shown').textContent=
+    list.length>AU_CAP?`Showing ${AU_CAP} of ${list.length}`:'';
+  if(!list.length){box.innerHTML='<p class="au-empty">No users in this group.</p>';return;}
+  box.innerHTML=list.slice(0,AU_CAP).map(u=>`
+    <div class="au-row">
+      <span class="av" data-role="${esc(u.role)}">${esc(initials(u.name))}</span>
+      <div style="min-width:0">
+        <div class="au-name">${esc(u.name)}</div>
+        <div class="au-meta"><span class="au-dot${u.status==='online'?' on':''}"></span>${u.status==='online'?'Online':'Offline'} · joined ${new Date(u.created_at).toLocaleDateString()}</div>
+      </div>
+      <span class="badge ${esc(u.role)}">${esc(u.role)}</span>
+    </div>`).join('');
+  box.scrollTop=keepScroll;
+}
+
+function filterApproved(role,btn){
+  auFilter=role;
+  document.querySelectorAll('.au-tab').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.getElementById('au-list').scrollTop=0;   // new filter starts at the top
+  renderApproved(allUsers);
+}
+
+function renderUsers(users){
+  const tbody=document.getElementById('users-tbody');
+  if(!users.length){tbody.innerHTML='<tr><td colspan="8" class="empty">No approved users yet</td></tr>';return;}
+  // People waiting for a password reset go to the top so the admin sees them.
+  users=[...users].sort((a,b)=>(b.reset_requested_at?1:0)-(a.reset_requested_at?1:0));
+  tbody.innerHTML=users.map((u,i)=>`
+    <tr>
+      <td style="color:var(--text-light);font-size:.8rem">${i+1}</td>
+      <td><strong style="color:var(--maroon-dark)">${esc(u.name)}</strong></td>
+      <td style="color:var(--text-mid);font-size:.82rem">${esc(u.email)}</td>
+      <td><span class="badge ${esc(u.role)}">${esc(u.role)}</span></td>
+      <td>${u.deactivated_at?'<span class="badge rejected">deactivated</span>':`<span class="badge ${esc(u.account_status)}">${esc(u.account_status)}</span>`}${u.reset_requested_at?` <span class="badge pending" title="Asked for a password reset on ${esc(u.reset_requested_at)}. Click Edit and set a new password.">reset requested</span>`:''}</td>
+      <td><span class="badge ${esc(u.status)}">${esc(u.status)}</span></td>
+      <td style="color:var(--text-light);font-size:.78rem">${new Date(u.created_at).toLocaleDateString()}</td>
+      <td style="display:flex;gap:5px;">
+        <button class="btn-sm btn-warning" onclick="openEditModal(${u.id})"><svg class="bi" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Edit</button>
+        <button class="btn-sm btn-danger"  onclick="openDeleteModal(${u.id})"><svg class="bi" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Del</button>
+      </td>
+    </tr>`).join('');
+}
+
+function filterUsers(){
+  const q=document.getElementById('search-users').value.toLowerCase();
+  renderUsers(allUsers.filter(u=>u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q)));
+}
+
+// ── KPI tiles ──────────────────────────────────────────────────────────────
+// Compact figures: exact up to 4 digits, then K/M so a tile never wraps.
+function fmtCompact(n){
+  const v = Number(n) || 0;
+  if (Math.abs(v) >= 1e6) return (v/1e6).toFixed(1).replace(/\.0$/,'') + 'M';
+  if (Math.abs(v) >= 1e4) return (v/1e3).toFixed(1).replace(/\.0$/,'') + 'K';
+  return v.toLocaleString();
+}
+// What the current range calls "the last bucket", for the delta caption.
+function periodWord(){
+  return currentRange === 'year' ? 'this year' : currentRange === 'month' ? 'this month' : 'today';
+}
+// Signed change against the previous bucket. Colour follows direction × whether
+// up is good for THAT metric (data-good on the tile), because "more pending
+// approvals" and "more messages" are not the same kind of news. A metric whose
+// change can't be computed shows nothing rather than a fabricated 0%.
+function renderDelta(id, series, goodDir){
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (!Array.isArray(series) || series.length < 2) { el.hidden = true; return; }
+  const curr = Number(series[series.length-1].v) || 0;
+  const prev = Number(series[series.length-2].v) || 0;
+  const diff = curr - prev;
+  if (diff === 0) {
+    el.hidden = false; el.className = 'sdelta flat';
+    el.textContent = `no change ${periodWord()}`;
+    return;
+  }
+  const rising = diff > 0;
+  const good = goodDir === 'down' ? !rising : rising;
+  el.hidden = false;
+  el.className = 'sdelta ' + (good ? 'up' : 'down');
+  el.textContent = `${rising ? '↑' : '↓'} ${fmtCompact(Math.abs(diff))} ${periodWord()}`;
+}
+
+// ── Top bar ────────────────────────────────────────────────────────────────
+// Greets by local time of day and shows the signed-in admin's real name.
+function setGreeting(name){
+  const h=new Date().getHours();
+  const hello = h<12 ? 'Good morning,' : h<18 ? 'Good afternoon,' : 'Good evening,';
+  const el=document.getElementById('tb-hello'); if(el) el.textContent=hello;
+  const n=document.getElementById('tb-name');
+  // First name only — the bar is tight, and "Admin!" reads better than a full name.
+  if(n) n.textContent=(String(name||'Admin').trim().split(/\s+/)[0])+'!';
+}
+// Live date + clock. Ticks each second; stored so a re-login can't stack timers.
+let _clockTimer=null;
+function startClock(){
+  const d=document.getElementById('tb-date'), t=document.getElementById('tb-time');
+  if(!d||!t) return;
+  const tick=()=>{ const now=new Date();
+    d.textContent=now.toLocaleDateString([], {month:'short', day:'numeric', year:'numeric'});
+    t.textContent=now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); };
+  tick();
+  clearInterval(_clockTimer);
+  _clockTimer=setInterval(tick, 1000);
+}
+// One search box over both tables: it drives the Users list and, when the
+// pending tab is showing, filters those cards too.
+// One box, applied to whatever list is on screen. Searching every tab at once
+// and showing combined results would be a different feature; this matches what
+// the box says it does — search what you are looking at.
+const SEARCH_HINT = {
+  overview:'Search users, messages…', pending:'Search pending requests…',
+  users:'Search users…', groups:'Search groups…', logs:'Search the audit log…',
+  monitor:'Search login activity…', feedback:'Search feedback…',
+  messages:'Search messages…', add:'Search users, messages…',
+};
+
+// Does any of `fields` contain the term? Undefined fields are simply skipped.
+const matches = (term, ...fields) =>
+  !term || fields.some(f => String(f ?? '').toLowerCase().includes(term));
+
+function updateSearchHint(){
+  const box=document.getElementById('tb-search-input');
+  if(box) box.placeholder = SEARCH_HINT[currentTab] || 'Search…';
+}
+
+function globalSearch(q){
+  const term=String(q||'').toLowerCase().trim();
+  switch(currentTab){
+    case 'users': {
+      const su=document.getElementById('search-users');
+      if(su) su.value=q;
+      filterUsers();
+      break;
+    }
+    case 'pending':
+      // Paginated, so the filter has to happen in the data and reset to page 1
+      // — hiding rows would only ever search the page on screen.
+      pendingTerm=term; pendingPage=1; renderPending();
+      break;
+    case 'groups':
+      renderGroups(adminGroups.filter(g=>matches(term,g.name,g.creator)));
+      break;
+    case 'logs': {
+      // The audit log filters on the server, so hand the term to its own box.
+      const lq=document.getElementById('log-q');
+      if(lq){ lq.value=q; logPage=1; loadLogs(); }
+      break;
+    }
+    case 'monitor':
+      renderMonitor(monitorRows.filter(u=>matches(term,u.name,u.email,u.role)));
+      break;
+    case 'feedback':
+      renderFeedbackRows(feedbackRows.filter(r=>
+        matches(term,r.respondent_name,r.respondent_type,r.device,r.notes)));
+      break;
+    case 'messages':
+      renderMessages(messageRows.filter(m=>matches(term,m.sender,m.type,m.text)));
+      break;
+    default: {
+      // Overview and Add User have no list of their own, so the box falls back
+      // to the users list rather than doing nothing.
+      const su=document.getElementById('search-users');
+      if(su) su.value=q;
+      filterUsers();
+    }
+  }
+}
+
+async function addUser(){
+  const name=document.getElementById('new-name').value.trim();
+  const email=document.getElementById('new-email').value.trim();
+  const password=document.getElementById('new-password').value;
+  const role=document.getElementById('new-role').value;
+  const okEl=document.getElementById('add-success');
+  const errEl=document.getElementById('add-error');
+  okEl.style.display=errEl.style.display='none';
+  if(!name||!email||!password){errEl.textContent='All fields are required';errEl.style.display='block';return;}
+  try{
+    const res=await fetch('/api/admin/users',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${authToken}`},body:JSON.stringify({name,email,password,role})});
+    const data=await res.json();
+    if(!res.ok){errEl.textContent=data.error;errEl.style.display='block';return;}
+    okEl.textContent=`✅ "${name}" added and pre-approved! They can login immediately.`;
+    okEl.style.display='block';
+    document.getElementById('new-name').value=document.getElementById('new-email').value=document.getElementById('new-password').value='';
+    loadUsers();loadStats();
+    setTimeout(()=>okEl.style.display='none',4000);
+  }catch{errEl.textContent='Server error. Try again.';errEl.style.display='block';}
+}
+
+function openEditModal(id){
+  // Look the user up by id instead of taking name/email/role as inline-onclick
+  // arguments — passing user-controlled strings through an HTML attribute is an
+  // injection vector. esc() guards the values as they go into the form.
+  const u=allUsers.find(x=>String(x.id)===String(id)); if(!u) return;
+  const name=esc(u.name), email=esc(u.email), role=u.role;
+  document.getElementById('modal-content').innerHTML=`
+    <h3 id="modal-title" style="display:flex;align-items:center;gap:8px;"><svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Edit User</h3>
+    <label for="edit-name">Full name</label>
+    <input type="text"     id="edit-name"     value="${name}"  placeholder="Full name" data-autofocus/>
+    <label for="edit-email">Email</label>
+    <input type="email"    id="edit-email"    value="${email}" placeholder="Email"/>
+    <label for="edit-password">New password</label>
+    <input type="password" id="edit-password" placeholder="Leave blank to keep the current one"/>
+    <label for="edit-role">Role</label>
+    <select id="edit-role">
+      <option value="student" ${role==='student'?'selected':''}>Student</option>
+      <option value="faculty" ${role==='faculty'?'selected':''}>Faculty</option>
+      <option value="admin"   ${role==='admin'  ?'selected':''}>Admin</option>
+    </select>
+    <label>Account access</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn-sm btn-warning" onclick="setUserActive(${id},${!!u.deactivated_at})">${u.deactivated_at?'Reactivate account':'Deactivate account'}</button>
+      <button type="button" class="btn-sm btn-warning" onclick="revokeSessions(${id})">Sign out everywhere</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-confirm" onclick="saveEdit(${id})">Save Changes</button>
+    </div>`;
+  openModal();
+}
+
+async function saveEdit(id){
+  const name=document.getElementById('edit-name').value.trim();
+  const email=document.getElementById('edit-email').value.trim();
+  const password=document.getElementById('edit-password').value;
+  const role=document.getElementById('edit-role').value;
+  try{
+    const res=await fetch(`/api/admin/users/${id}`,{method:'PUT',headers:{'Content-Type':'application/json',Authorization:`Bearer ${authToken}`},body:JSON.stringify({name,email,password,role})});
+    if(!res.ok){const d=await res.json();alert(d.error);return;}
+    closeModal();loadUsers();
+  }catch{alert('Server error');}
+}
+
+// Deactivate keeps the account and its history but blocks sign-in and ends its
+// sessions; Reactivate lets it sign in again. Both are written to the audit log.
+async function setUserActive(id,active){
+  if(!active&&!confirm('Deactivate this account? The user is signed out and cannot sign in until reactivated.')) return;
+  try{
+    const res=await fetch(`/api/admin/users/${id}/active`,{method:'PUT',headers:{'Content-Type':'application/json',Authorization:`Bearer ${authToken}`},body:JSON.stringify({active})});
+    const d=await res.json(); if(!res.ok){alert(d.error);return;}
+    closeModal();loadUsers();
+  }catch{alert('Server error');}
+}
+// Ends every session the user has open (all devices). They can sign in again.
+async function revokeSessions(id){
+  if(!confirm('Sign this user out on every device?')) return;
+  try{
+    const res=await fetch(`/api/admin/users/${id}/revoke-sessions`,{method:'POST',headers:{Authorization:`Bearer ${authToken}`}});
+    const d=await res.json(); if(!res.ok){alert(d.error);return;}
+    alert('Signed out on all devices.');
+  }catch{alert('Server error');}
+}
+
+function openDeleteModal(id){
+  const u=allUsers.find(x=>String(x.id)===String(id));
+  const name=esc(u?u.name:'this user');
+  document.getElementById('modal-content').innerHTML=`
+    <h3 id="modal-title" style="display:flex;align-items:center;gap:8px;"><svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg> Delete User</h3>
+    <p>Are you sure you want to delete <strong>${name}</strong>?<br>This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()" data-autofocus>Cancel</button>
+      <button class="btn-confirm danger" onclick="deleteUser(${id})">Delete User</button>
+    </div>`;
+  openModal();
+}
+
+async function deleteUser(id){
+  try{
+    const res=await fetch(`/api/admin/users/${id}`,{method:'DELETE',headers:{Authorization:`Bearer ${authToken}`}});
+    if(!res.ok){const d=await res.json();alert(d.error);return;}
+    closeModal();loadUsers();loadStats();
+  }catch{alert('Server error');}
+}
+
+// Open the shared modal and move keyboard focus into it (the [data-autofocus]
+// element, e.g. Cancel on Delete, so Enter never deletes by accident).
+// closeModal() hands focus back to whatever opened it.
+let modalReturnFocus=null;
+function openModal(){
+  modalReturnFocus=document.activeElement;
+  document.getElementById('modal-overlay').classList.add('open');
+  document.querySelector('#modal-content [data-autofocus]')?.focus();
+}
+function closeModal(){
+  const overlay=document.getElementById('modal-overlay');
+  if(!overlay.classList.contains('open')) return;
+  overlay.classList.remove('open');
+  modalReturnFocus?.focus?.(); modalReturnFocus=null;
+}
+
+// Short, non-blocking confirmation (role="status" so screen readers announce it).
+let toastTimer=null;
+function showToast(text){
+  const t=document.getElementById('admin-toast');
+  t.textContent=text; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function renderLogsPager(total, page, perPage, shown){
+  const el = document.getElementById('logs-pager');
+  if (!el) return;
+  const pages = Math.max(1, Math.ceil(total / perPage));
+  if (!total) { el.innerHTML=''; return; }
+  const start = (page-1)*perPage;
+  // Same window rule as the pending table: first and last always reachable,
+  // two either side of the current page. One pager component, not two.
+  const nums=[];
+  for(let p=1;p<=pages;p++){
+    if(p===1||p===pages||Math.abs(p-page)<=2) nums.push(p);
+    else if(nums[nums.length-1]!=='…') nums.push('…');
+  }
+  el.innerHTML = `
+    <span class="pager-info">Showing ${start+1}–${start+shown} of ${total.toLocaleString()}</span>
+    <span class="pager-btns">
+      <button class="pg" ${page===1?'disabled':''} onclick="gotoLogPage(${page-1})" aria-label="Previous page">‹</button>
+      ${nums.map(n=>n==='…'?'<span class="pg-gap">…</span>'
+        :`<button class="pg${n===page?' current':''}"${n===page?' aria-current="page"':''} onclick="gotoLogPage(${n})">${n}</button>`).join('')}
+      <button class="pg" ${page===pages?'disabled':''} onclick="gotoLogPage(${page+1})" aria-label="Next page">›</button>
+    </span>`;
+}
+
+// ── Backup ──────────────────────────────────────────────────────────────────
+// VACUUM INTO is not instant on a large database, so the button locks while it
+// runs — a second click would otherwise start a second snapshot.
+async function runBackup(){
+  const btn = document.getElementById('backup-btn');
+  const label = btn.innerHTML;
+  btn.disabled = true; btn.textContent = 'Backing up…';
+  try{
+    const res = await fetch('/api/admin/backup',{method:'POST',headers:{Authorization:`Bearer ${authToken}`}});
+    const data = await res.json();
+    if(!res.ok){ alert(data.error || 'Backup failed'); return; }
+    // Download it immediately: a snapshot sitting on the same disk as the
+    // database it protects is not much of a backup.
+    const dl = await fetch(`/api/admin/backup/${encodeURIComponent(data.name)}`,
+      {headers:{Authorization:`Bearer ${authToken}`}});
+    if(!dl.ok){ alert('Backup was created, but the download failed'); return; }
+    const blob = await dl.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = data.name; a.click();
+    URL.revokeObjectURL(url);
+    loadLogs();
+  }catch{ alert('Server error'); }
+  finally{ btn.disabled = false; btn.innerHTML = label; }
+}
+
+// ── Groups (admin view) ─────────────────────────────────────────────────────
+let adminGroups = [];
+
+async function loadGroups(){
+  try{
+    const res = await fetch('/api/admin/groups',{headers:{Authorization:`Bearer ${authToken}`}});
+    const body = await res.json();
+    adminGroups = Array.isArray(body) ? body : [];
+    renderGroups(adminGroups);
+  }catch{ document.getElementById('groups-tbody').innerHTML = '<tr><td colspan="6" class="empty">Could not load groups</td></tr>'; }
+}
+
+function renderGroups(list){
+  const tb = document.getElementById('groups-tbody');
+  {
+    const adminGroups = list;
+    if(!Array.isArray(adminGroups) || !adminGroups.length){
+      // There are zero groups today, so this is the state that shows first.
+      tb.innerHTML = '<tr><td colspan="6" class="empty">No group chats yet.<br>' +
+        '<span style="font-size:.8rem;">Groups students create will appear here.</span></td></tr>';
+      return;
+    }
+    tb.innerHTML = adminGroups.map((g,i)=>`
+      <tr>
+        <td style="color:var(--text-light);font-size:.8rem">${i+1}</td>
+        <td><strong style="color:var(--maroon-dark)">${esc(g.name)}</strong></td>
+        <td style="color:var(--text-mid);font-size:.84rem">${esc(g.creator || '—')}</td>
+        <td><span class="badge student">${Number(g.members)||0}</span></td>
+        <td style="color:var(--text-light);font-size:.8rem">${new Date(g.created_at).toLocaleDateString()}</td>
+        <td><div class="row-actions">
+          <button class="btn-sm btn-warning" onclick="viewGroupMembers(${Number(g.id)})"><svg class="bi" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Members</button>
+          <button class="btn-sm btn-danger" onclick="deleteGroupAdmin(${Number(g.id)})"><svg class="bi" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>Delete</button>
+        </div></td>
+      </tr>`).join('');
+  }
+}
+
+async function viewGroupMembers(id){
+  try{
+    const res = await fetch(`/api/admin/groups/${id}`,{headers:{Authorization:`Bearer ${authToken}`}});
+    const g = await res.json();
+    if(!res.ok) return alert(g.error || 'Could not load members');
+    const who = g.members.length
+      ? g.members.map(m => `• ${m.name} (${m.role})`).join('\n')
+      : 'This group has no members.';
+    alert(`${g.name}\n\n${who}`);
+  }catch{ alert('Server error'); }
+}
+
+async function deleteGroupAdmin(id){
+  const g = adminGroups.find(x => Number(x.id) === Number(id));
+  const n = g ? Number(g.members)||0 : 0;
+  // Say what it costs before doing it — this removes the conversation for
+  // everyone in it, not just from this list.
+  if(!confirm(`Delete "${g ? g.name : 'this group'}"?\n\n${n} member${n===1?'':'s'} will lose the conversation. This cannot be undone.`)) return;
+  try{
+    const res = await fetch(`/api/admin/groups/${id}`,{method:'DELETE',headers:{Authorization:`Bearer ${authToken}`}});
+    const data = await res.json();
+    if(!res.ok) return alert(data.error || 'Could not delete');
+    loadGroups(); loadStats();
+  }catch{ alert('Server error'); }
+}
+
+// ── Notifications ───────────────────────────────────────────────────────────
+// The bell reads the same pending queue the Pending tab does — one source, so
+// the badge and the panel can never disagree.
+function renderNotifs(){
+  const box=document.getElementById('notif-body');
+  if(!box) return;
+  const items=(pendingUsers||[]).slice(0,6);
+  if(!items.length){
+    box.innerHTML='<div class="notif-empty"><b>You are all caught up</b>'+
+      'New account requests will appear here.</div>';
+    return;
+  }
+  box.innerHTML=items.map(u=>`
+    <div class="notif-row" data-uid="${Number(u.id)}">
+      <span class="av" data-role="${esc(u.role)}">${esc(initials(u.name))}</span>
+      <div style="min-width:0">
+        <div class="notif-name">${esc(u.name)}</div>
+        <div class="notif-meta">${esc(u.email)} · ${new Date(u.created_at).toLocaleDateString()}</div>
+      </div>
+      <button class="notif-ok" onclick="approveFromNotifs(${Number(u.id)},this)">Approve</button>
+    </div>`).join('') +
+    (pendingUsers.length>items.length
+      ? `<div class="notif-empty" style="padding:.6rem;">and ${pendingUsers.length-items.length} more</div>`
+      : '');
+}
+
+function toggleNotifs(e){
+  if(e) e.stopPropagation();
+  const pop=document.getElementById('notif-pop');
+  const bell=document.getElementById('tb-bell');
+  const open=!pop.hidden;
+  pop.hidden=open;
+  bell.setAttribute('aria-expanded', open?'false':'true');
+  if(!open){ renderNotifs(); loadPending().then(renderNotifs); }
+}
+
+function closeNotifs(){
+  const pop=document.getElementById('notif-pop');
+  if(pop && !pop.hidden){
+    pop.hidden=true;
+    document.getElementById('tb-bell').setAttribute('aria-expanded','false');
+  }
+}
+
+// Click-away and Escape, because a popover with no way out except its own
+// button is a trap on a touchscreen.
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.tb-notif-wrap')) closeNotifs();
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeNotifs(); });
+
+async function approveFromNotifs(id,btn){
+  btn.disabled=true; btn.textContent='…';
+  try{
+    const res=await fetch(`/api/admin/users/${id}/approve`,{method:'PUT',headers:{Authorization:`Bearer ${authToken}`}});
+    if(!res.ok){ btn.disabled=false; btn.textContent='Approve'; return; }
+    // Refresh the queue rather than just removing the row, so the badge, the
+    // panel and the Pending table all move together.
+    await loadPending(); renderNotifs(); loadUsers(); loadStats();
+  }catch{ btn.disabled=false; btn.textContent='Approve'; }
+}
+
+function openPendingFromNotifs(){
+  closeNotifs();
+  switchTab('pending',null,document.getElementById('rail-pending'));
+}
+
+// ── Broadcast ───────────────────────────────────────────────────────────────
+// Small status-line helper. index.html has an identical one for its Settings
+// panel; these are two standalone documents with no shared bundle, so each
+// carries its own rather than inventing a build step to share six lines.
+function setMsg(id, text, ok){
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'set-msg' + (text ? (ok ? ' ok' : ' bad') : '');
+}
+
+function updateBroadcastCount(){
+  const el = document.getElementById('bc-text');
+  const c  = document.getElementById('bc-count');
+  const n  = el.value.length;
+  c.textContent = `${n} / 500`;
+  c.classList.toggle('over', n >= 500);
+}
+
+async function sendBroadcast(){
+  const box = document.getElementById('bc-text');
+  const btn = document.getElementById('bc-send');
+  const text = box.value.trim();
+  if (!text) return setMsg('bc-msg','Write something first',false);
+  // This reaches every signed-in user and cannot be taken back, so it asks.
+  if (!confirm(`Send this announcement to everyone?\n\n"${text}"`)) return;
+  btn.disabled = true;
+  try{
+    const res = await fetch('/api/admin/broadcast',{ method:'POST',
+      headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${authToken}` },
+      body: JSON.stringify({ text }) });
+    const data = await res.json();
+    if (!res.ok) return setMsg('bc-msg', data.error || 'Could not send', false);
+    box.value = ''; updateBroadcastCount();
+    setMsg('bc-msg','Announcement sent.',true);
+    loadMessages();
+  }catch{ setMsg('bc-msg','Server error',false); }
+  finally{ btn.disabled = false; }
+}
+
+// ── Audit log: filters + server-side paging ────────────────────────────────
+// The route used to end in LIMIT 100 with no parameters, so 26,000 rows were
+// unreachable. Filtering happens on the server — pulling the table into the
+// browser to filter it there would be worse at every size.
+let logPage = 1, _logSearchTimer = null, _logActionsFilled = false;
+
+function logSearchDebounced(){
+  clearTimeout(_logSearchTimer);
+  _logSearchTimer = setTimeout(() => { logPage = 1; loadLogs(); }, 300);
+}
+
+function resetLogFilters(){
+  ['log-action','log-from','log-to','log-q'].forEach(id => { const e=document.getElementById(id); if(e) e.value=''; });
+  const sec=document.getElementById('log-security'); if(sec) sec.checked=false;
+  logPage = 1; loadLogs();
+}
+
+function logQuery(){
+  const v = id => (document.getElementById(id)?.value || '').trim();
+  const p = new URLSearchParams({ page:String(logPage), perPage:'50' });
+  if (v('log-action')) p.set('action', v('log-action'));
+  if (v('log-from'))   p.set('from',   v('log-from'));
+  if (v('log-to'))     p.set('to',     v('log-to'));
+  if (v('log-q'))      p.set('q',      v('log-q'));
+  if (document.getElementById('log-security')?.checked) p.set('securityOnly','1');
+  return p.toString();
+}
+
+function gotoLogPage(n){ logPage = n; loadLogs(); }
+
+async function loadLogs(){
+  try{
+    const res=await fetch(`/api/admin/logs?${logQuery()}`,{headers:{Authorization:`Bearer ${authToken}`}});
+    const data=await res.json();
+    const logs=data.rows||[];
+    const el=document.getElementById('logs-list');
+    // Fill the action dropdown once, from the server's own allow-list, so the
+    // options can never drift from what the filter will actually accept.
+    if(!_logActionsFilled && Array.isArray(data.actions)){
+      const sel=document.getElementById('log-action');
+      if(sel){ sel.innerHTML='<option value="">All actions</option>'+
+        data.actions.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join(''); _logActionsFilled=true; }
+    }
+    renderLogsPager(data.total||0, data.page||1, data.perPage||50, logs.length);
+    if(!logs.length){
+      const filtered = logQuery().split('&').some(kv => !/^(page|perPage)=/.test(kv));
+      el.innerHTML = `<p class="empty">${filtered
+        ? 'No audit entries match these filters.'
+        : 'No audit logs yet'}</p>`;
+      return;
+    }
+    const SVG = s => `<svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24">${s}</svg>`;
+    const icons={
+      LOGIN:        SVG('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'),
+      REGISTER:     SVG('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>'),
+      APPROVE:      SVG('<polyline points="20 6 9 17 4 12"/>'),
+      REJECT:       SVG('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'),
+      ADD_USER:     SVG('<circle cx="9" cy="8" r="4"/><path d="M3 21c0-3.5 3-6 7-6"/><path d="M19 14v6M16 17h6"/>'),
+      EDIT_USER:    SVG('<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>'),
+      DELETE_USER:  SVG('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>'),
+      DELETE_GROUP: SVG('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>'),
+      BROADCAST:    SVG('<path d="M11 5l-7 4v6l7 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8 8 0 0 1 0 12"/>'),
+    };
+    const fallbackIcon = SVG('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>');
+    el.innerHTML=logs.map(l=>`
+      <div class="log-item">
+        <div class="log-icon">${icons[l.action] ?? fallbackIcon}</div>
+        <div class="log-text">
+          <strong>${esc(l.user_name??'System')}</strong> — ${esc(l.action)}
+          <span>${esc(l.details)} · ${new Date(l.created_at).toLocaleString()}</span>
+        </div>
+      </div>`).join('');
+  }catch{}
+}
+
+async function loadMessages(){
+  try{
+    const res=await fetch('/api/admin/messages',{headers:{Authorization:`Bearer ${authToken}`}});
+    const body=await res.json();
+    // This route answers 403 by design: message CONTENT is private even from
+    // administrators. Keep the cache an array so the search cannot trip over
+    // an error object, and say why the table is empty rather than showing a
+    // bare "no messages", which would read as "nobody has chatted".
+    messageRows=Array.isArray(body)?body:[];
+    if(!Array.isArray(body)){
+      document.getElementById('messages-tbody').innerHTML=
+        '<tr><td colspan="5" class="empty">Message content is private and is not shown to administrators.<br>'+
+        '<span style="font-size:.8rem;">Only counts and metadata appear in the dashboard.</span></td></tr>';
+      return;
+    }
+    renderMessages(messageRows);
+  }catch{}
+}
+
+function renderMessages(msgs){
+    const tbody=document.getElementById('messages-tbody');
+    if(!msgs.length){tbody.innerHTML='<tr><td colspan="5" class="empty">No messages match</td></tr>';return;}
+    tbody.innerHTML=msgs.map((m,i)=>`
+      <tr>
+        <td style="color:var(--text-light);font-size:.8rem">${i+1}</td>
+        <td><strong style="color:var(--maroon-dark)">${esc(m.sender??'System')}</strong></td>
+        <td><span class="badge ${m.type==='announcement'?'admin':m.type==='system'?'faculty':'student'}">${esc(m.type)}</span></td>
+        <td style="color:var(--text-dark);max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.text)}</td>
+        <td style="color:var(--text-light);font-size:.78rem">${new Date(m.created_at).toLocaleString()}</td>
+      </tr>`).join('');
+}
+
+// Escape user-controlled strings before putting them in innerHTML (names and
+// emails come straight from the DB).
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function monInitials(n){return String(n||'?').trim().split(/\s+/).map(w=>w[0]||'').join('').toUpperCase().slice(0,2)||'?';}
+
+// ── Login monitor · per-user history ───────────────────────────────────────
+// Fetched lazily on first expand: loading a 30-day series for every user on
+// page load would be N requests for charts nobody has asked to see yet.
+const _monSeries = new Map();
+
+async function toggleMonitor(userId, btn){
+  const box = btn.querySelector('.mon-series');
+  const open = btn.getAttribute('aria-expanded') === 'true';
+  if (open){ btn.setAttribute('aria-expanded','false'); box.hidden = true; return; }
+
+  btn.setAttribute('aria-expanded','true');
+  box.hidden = false;
+
+  if (_monSeries.has(userId)){ box.innerHTML = monSeriesHtml(_monSeries.get(userId)); return; }
+  box.innerHTML = '<p class="mon-msg">Loading login history…</p>';
+  try{
+    const res = await fetch(`/api/admin/login-activity/${userId}/series?days=30`,
+      { headers:{ Authorization:`Bearer ${authToken}` } });
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    _monSeries.set(userId, data);
+    box.innerHTML = monSeriesHtml(data);
+  }catch{
+    box.innerHTML = '<p class="mon-msg">Could not load login history.</p>';
+  }
+}
+
+// Bars, not the hero chart's smoothed line. That chart plots a running total —
+// continuous, so a line is right. This is a discrete count per day where most
+// days are zero; a line across those zeros would draw slopes between events
+// that never happened.
+//
+// Successes and failures get SEPARATE tracks with their own scales. Sharing one
+// axis looked tidier and hid the only thing this panel exists to show: an
+// account with 3132 successes and 277 failures rendered the failures at under a
+// pixel, so a card flagged red showed no red in its chart. Each track is
+// labelled with its own peak so the two are never read as comparable heights.
+function monTrack(values, peak, cls, labels){
+  return values.map((v,i) =>
+    `<span class="mon-bar" title="${esc(labels[i].slice(5))} — ${v}">
+      <i class="${cls}" style="height:${v ? Math.max(6, v/peak*100).toFixed(1) : 0}%"></i>
+    </span>`).join('');
+}
+
+function monSeriesHtml(d){
+  const okTotal  = d.successes.reduce((a,b)=>a+b,0);
+  const badTotal = d.failed.reduce((a,b)=>a+b,0);
+  if (!okTotal && !badTotal) return '<p class="mon-msg">No sign-in activity in the last 30 days.</p>';
+
+  const okPeak  = Math.max(...d.successes, 1);
+  const badPeak = Math.max(...d.failed, 1);
+  let html = `<div class="mon-series-head"><span>Last 30 days</span><b>peak ${okPeak}/day</b></div>
+    <div class="mon-bars">${monTrack(d.successes, okPeak, 'ok', d.labels)}</div>`;
+  // Only drawn when there is something to draw — an always-empty red strip
+  // would be noise on the many accounts that have never failed a sign-in.
+  if (badTotal) {
+    html += `<div class="mon-series-head fail-head"><span>${badTotal} failed</span><b>peak ${badPeak}/day</b></div>
+      <div class="mon-bars fail-track">${monTrack(d.failed, badPeak, 'fail', d.labels)}</div>`;
+  }
+  return html + `<div class="mon-series-foot"><span>${esc(d.labels[0].slice(5))}</span><span>${esc(d.labels.at(-1).slice(5))}</span></div>`;
+}
+
+async function loadLoginActivity(){
+  try{
+    const res=await fetch('/api/admin/login-activity',{headers:{Authorization:`Bearer ${authToken}`}});
+    const body=await res.json();
+    monitorRows=Array.isArray(body)?body:[];
+    renderMonitor(monitorRows);
+  }catch{document.getElementById('monitor-grid').innerHTML='<p class="empty">Could not load login activity</p>';}
+}
+
+function renderMonitor(users){
+    const grid=document.getElementById('monitor-grid');
+    if(!Array.isArray(users)||!users.length){grid.innerHTML='<p class="empty">No login records match</p>';return;}
+    grid.innerHTML=users.map(u=>{
+      const failed=Number(u.failed)||0, ok=Number(u.successes)||0;
+      const last=u.last_login?new Date(u.last_login.replace(' ','T')).toLocaleString():'Never signed in';
+      return `<button type="button" class="mon-card ${failed>0?'has-fails':''}"
+        aria-expanded="false" data-uid="${Number(u.id)}" onclick="toggleMonitor(${Number(u.id)},this)">
+        <div class="mon-id">
+          <div class="mon-av">${monInitials(u.name)}</div>
+          <div style="min-width:0;">
+            <div class="mon-name">${esc(u.name)}</div>
+            <div class="mon-email">${esc(u.email)}</div>
+          </div>
+        </div>
+        <div class="mon-stats">
+          <div class="mon-stat ok"><div class="n">${ok}</div><div class="l">Successful</div></div>
+          <div class="mon-stat fail ${failed===0?'zero':''}"><div class="n">${failed}</div><div class="l">Failed attempts</div></div>
+        </div>
+        <div class="mon-foot">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          ${esc(last)}
+          <span class="mon-role">${esc(u.role)}</span>
+          <span class="mon-chev" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+        </div>
+        <div class="mon-series" hidden></div>
+      </button>`;
+    }).join('');
+}
+
+// Which tab is open. The top-bar search needs it to know what to filter.
+let currentTab='overview';
+
+// Rail groups: open or close one parent and keep aria-expanded in step, so a
+// screen reader announces the same state the chevron shows.
+function setRailGroupOpen(group,open){
+  group.classList.toggle('closed',!open);
+  group.querySelector('.rail-group-head').setAttribute('aria-expanded',String(open));
+}
+function toggleRailGroup(head){
+  setRailGroupOpen(head.closest('.rail-group'),head.getAttribute('aria-expanded')!=='true');
+}
+// Rail collapse (wide screens): icons only, remembered across visits in
+// localStorage. The try/catch keeps it working when storage is blocked.
+const RAIL_COLLAPSED_KEY='adminRailCollapsed';
+function setRailCollapsed(collapsed){
+  const rail=document.querySelector('.admin-rail'), btn=document.getElementById('rail-toggle');
+  rail.classList.toggle('collapsed',collapsed);
+  const label=collapsed?'Expand menu':'Collapse menu';
+  btn.setAttribute('aria-expanded',String(!collapsed));
+  btn.setAttribute('aria-label',label);
+  btn.title=label;
+  try{ localStorage.setItem(RAIL_COLLAPSED_KEY,collapsed?'1':'0'); }catch{}
+}
+function toggleRail(){
+  setRailCollapsed(!document.querySelector('.admin-rail').classList.contains('collapsed'));
+}
+try{ setRailCollapsed(localStorage.getItem(RAIL_COLLAPSED_KEY)==='1'); }catch{ setRailCollapsed(false); }
+
+function switchTab(name,btn,railBtn){
+  currentTab=name;
+  // Opening a tab from elsewhere (an Overview quick action, the bell) must
+  // reveal it in the rail too, or the highlighted tab sits in a closed group.
+  const group=railBtn&&railBtn.closest('.rail-group');
+  if(group) setRailGroupOpen(group,true);
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.rail-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`tab-${name}`).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(railBtn) railBtn.classList.add('active');
+  // Redraw the hero chart if a refresh was skipped while this panel was hidden.
+  if(name==='overview' && _chartStale && _chartSeries){
+    _chartStale = false;
+    renderMainChart(_chartSeries.a, _chartSeries.b);
+  }
+  updateSearchHint();
+  if(name==='groups') loadGroups();
+  if(name==='monitor') loadLoginActivity();
+  // loadAll() never fetches messages, so the panel needs its own trigger.
+  if(name==='messages') loadMessages();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('auth-screen').style.display!=='none') login();
+  if(e.key==='Escape'){ closeModal(); closeFeedbackDetail(); }
+});
+</script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 node_modules/
 .env
 .env.local
-public/uploads/*
-!public/uploads/.gitkeep
+frontend/uploads/*
+!frontend/uploads/.gitkeep
 playwright-report/
 test-results/
 *.log
@@ -14,3 +14,9 @@ msukaip.db-shm
 msukaip.db-wal
 backups/
 uploads/
+
+# Random demo passwords for the public tunnel (never commit)
+.demo-passwords.txt
+
+# PM2 log files (ecosystem.config.js)
+logs/

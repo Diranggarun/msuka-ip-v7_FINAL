@@ -18,8 +18,8 @@ const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 const SECTIONS = { a: 5, b: 7, c: 5, d: 5 };
 const TOTAL_QUESTIONS = Object.values(SECTIONS).reduce((a, b) => a + b, 0); // 22
 
-// Clicks the Likert label for every question. Radio <input>s are
-// display:none, so we click the visible <label for="..."> instead.
+// Clicks the Likert label for every question. Radio <input>s are visually
+// hidden (1px, opacity 0), so we click the visible <label for="..."> instead.
 async function answerAll(page, value) {
   for (const [sec, count] of Object.entries(SECTIONS)) {
     for (let i = 0; i < count; i++) {
@@ -41,7 +41,10 @@ test.describe('12. Feedback Form — rendering & validation', () => {
 
   test('12.2 date field defaults to today', async ({ page }) => {
     await page.goto(`${BASE_URL}/feedback.html`);
-    const today = new Date().toISOString().slice(0, 10);
+    // Local date, like the page. toISOString() is UTC, which in the Philippines
+    // (UTC+8) is still "yesterday" between midnight and 8 AM, so the test failed then.
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     await expect(page.locator('#resp-date')).toHaveValue(today);
     console.log('✅ Date pre-filled with today');
   });
