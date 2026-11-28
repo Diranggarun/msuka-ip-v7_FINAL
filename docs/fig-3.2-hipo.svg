@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="726" viewBox="0 0 1100 726" font-family="Segoe UI, Arial, sans-serif">
-<rect width="1100" height="726" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="816" viewBox="0 0 1100 816" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1100" height="816" fill="#fff"/>
 <defs>
  <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
  <marker id="tri" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="14" markerHeight="14" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#fff" stroke="#333"/></marker>
@@ -13,7 +13,7 @@
 <polyline points="148,112 148,150" fill="none" stroke="#333" stroke-width="1.3"/>
 <rect x="23" y="150" width="250" height="46" rx="6" fill="#DCE6F4" stroke="#2F5597" stroke-width="1.5"/>
 <text x="148" y="177.9" text-anchor="middle" font-size="14" fill="#2F5597" font-weight="700">1.0 User &amp; Authentication</text>
-<polyline points="39,196 39,556" fill="none" stroke="#333" stroke-width="1.3"/>
+<polyline points="39,196 39,610" fill="none" stroke="#333" stroke-width="1.3"/>
 <polyline points="39,232 53,232" fill="none" stroke="#333" stroke-width="1.3"/>
 <rect x="53" y="212" width="220" height="40" rx="4" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
 <text x="163" y="236.2" text-anchor="middle" font-size="12" fill="#222">1.1 Register with institutional email</text>
@@ -22,13 +22,13 @@
 <text x="163" y="290.2" text-anchor="middle" font-size="12" fill="#222">1.2 Wait for admin approval</text>
 <polyline points="39,340 53,340" fill="none" stroke="#333" stroke-width="1.3"/>
 <rect x="53" y="320" width="220" height="40" rx="4" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
-<text x="163" y="344.2" text-anchor="middle" font-size="12" fill="#222">1.3 Accept Terms of Use</text>
+<text x="163" y="344.2" text-anchor="middle" font-size="12" fill="#222">1.3 Log in (bcrypt check, rate-limited)</text>
 <polyline points="39,394 53,394" fill="none" stroke="#333" stroke-width="1.3"/>
 <rect x="53" y="374" width="220" height="40" rx="4" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
-<text x="163" y="398.2" text-anchor="middle" font-size="12" fill="#222">1.4 Log in (bcrypt check, rate-limited)</text>
+<text x="163" y="398.2" text-anchor="middle" font-size="12" fill="#222">1.4 Receive session token (JWT, 8 h)</text>
 <polyline points="39,448 53,448" fill="none" stroke="#333" stroke-width="1.3"/>
 <rect x="53" y="428" width="220" height="40" rx="4" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
-<text x="163" y="452.2" text-anchor="middle" font-size="12" fill="#222">1.5 Receive session token (JWT, 8 h)</text>
+<text x="163" y="452.2" text-anchor="middle" font-size="12" fill="#222">1.5 Accept Terms of Use (first sign-in)</text>
 <polyline points="39,502 53,502" fill="none" stroke="#333" stroke-width="1.3"/>
 <rect x="53" y="482" width="220" height="40" rx="4" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
 <text x="163" y="506.2" text-anchor="middle" font-size="12" fill="#222">1.6 Edit profile / change password</text>
@@ -38,7 +38,7 @@
 <polyline points="416,112 416,150" fill="none" stroke="#333" stroke-width="1.3"/>
 <rect x="291" y="150" width="250" height="46" rx="6" fill="#DCE6F4" stroke="#2F5597" stroke-width="1.5"/>
 <text x="416" y="177.9" text-anchor="middle" font-size="14" fill="#2F5597" font-weight="700">2.0 Messaging</text>
-<polyline points="307,196 307,556" fill="none" stroke="#333" stroke-width="1.3"/>
+<polyline points="307,196 307,772" fill="none" stroke="#333" stroke-width="1.3"/>
 <polyline points="307,232 321,232" fill="none" stroke="#333" stroke-width="1.3"/>
 <rect x="321" y="212" width="220" height="40" rx="4" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
 <text x="431" y="236.2" text-anchor="middle" font-size="12" fill="#222">2.1 Open chat (General, group, private)</text>
@@ -85,7 +85,7 @@
 <polyline points="952,112 952,150" fill="none" stroke="#333" stroke-width="1.3"/>
 <rect x="827" y="150" width="250" height="46" rx="6" fill="#DCE6F4" stroke="#2F5597" stroke-width="1.5"/>
 <text x="952" y="177.9" text-anchor="middle" font-size="14" fill="#2F5597" font-weight="700">4.0 Administration</text>
-<polyline points="843,196 843,664" fill="none" stroke="#333" stroke-width="1.3"/>
+<polyline points="843,196 843,718" fill="none" stroke="#333" stroke-width="1.3"/>
 <polyline points="843,232 857,232" fill="none" stroke="#333" stroke-width="1.3"/>
 <rect x="857" y="212" width="220" height="40" rx="4" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
 <text x="967" y="236.2" text-anchor="middle" font-size="12" fill="#222">4.1 Log in through admin portal</text>
@@ -113,4 +113,22 @@
 <polyline points="843,664 857,664" fill="none" stroke="#333" stroke-width="1.3"/>
 <rect x="857" y="644" width="220" height="40" rx="4" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
 <text x="967" y="668.2" text-anchor="middle" font-size="12" fill="#222">4.9 Back up the database</text>
+<polyline points="39,610 53,610" fill="none" stroke="#333" stroke-width="1.3"/>
+<rect x="53" y="590" width="220" height="40" rx="4" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
+<text x="163" y="614.2" text-anchor="middle" font-size="12" fill="#222">1.8 Request password reset</text>
+<polyline points="307,610 321,610" fill="none" stroke="#333" stroke-width="1.3"/>
+<rect x="321" y="590" width="220" height="40" rx="4" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
+<text x="431" y="614.2" text-anchor="middle" font-size="12" fill="#222">2.8 Reply to a message</text>
+<polyline points="307,664 321,664" fill="none" stroke="#333" stroke-width="1.3"/>
+<rect x="321" y="644" width="220" height="40" rx="4" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
+<text x="431" y="668.2" text-anchor="middle" font-size="12" fill="#222">2.9 React with an emoji</text>
+<polyline points="307,718 321,718" fill="none" stroke="#333" stroke-width="1.3"/>
+<rect x="321" y="698" width="220" height="40" rx="4" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
+<text x="431" y="722.2" text-anchor="middle" font-size="12" fill="#222">2.10 &quot;Seen&quot; read receipts</text>
+<polyline points="307,772 321,772" fill="none" stroke="#333" stroke-width="1.3"/>
+<rect x="321" y="752" width="220" height="40" rx="4" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
+<text x="431" y="776.2" text-anchor="middle" font-size="12" fill="#222">2.11 Add members to a group</text>
+<polyline points="843,718 857,718" fill="none" stroke="#333" stroke-width="1.3"/>
+<rect x="857" y="698" width="220" height="40" rx="4" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
+<text x="967" y="722.2" text-anchor="middle" font-size="12" fill="#222">4.10 Set new password on request</text>
 </svg>
