@@ -59,3 +59,6 @@ msuka-ip-v7/backups/
 
 # Private Claude notes (never pushed)
 CLAUDE.local.md
+
+# Paper photos show people; keep them out of the public repo
+docs/paper/photos/

@@ -128,7 +128,7 @@
 <text x="700" y="756" font-size="13" fill="#222">MSUkaIP needs devices to reach the server (messages)</text>
 <text x="700" y="776" font-size="13" fill="#222">and one another (voice calls), so its access point runs</text>
 <text x="700" y="796" font-size="13" fill="#222">on a separate VLAN with client isolation turned off.</text>
-<text x="700" y="826" font-size="12" fill="#555">See Section 4.2.1 and Section 5.3.</text>
+<text x="700" y="826" font-size="12" fill="#555">See Section 4.1.1 and Section 5.3.</text>
 
 <!-- Legend -->
 <line x1="40" y1="902" x2="100" y2="902" stroke="#333" stroke-width="1.6"/>

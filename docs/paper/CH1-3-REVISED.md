@@ -880,18 +880,21 @@ F. Optional Devices
          The testing phase ensures that MSUkaIP functions reliably under real-world academic
 conditions. It directly supports the project's objective of evaluating system performance and
 usability within the CICS LAN environment. Testing focuses on message delivery speed, VoIP
-quality, system accessibility, and user satisfaction. It is carried out in stages: automated testing
-during development, alpha testing by the researchers, a load test of the server, security testing,
-and an evaluation by respondents.
+quality, system accessibility, and user satisfaction. It is carried out in two stages: alpha testing by the
+researchers, then beta testing by respondents.
 
-         Alpha testing is the testing of the complete system by the researchers themselves, on the
-kind of network it is meant to run on, before it is given to respondents. The researchers set up the
+         Alpha testing is the testing of the complete system by the researchers themselves, before it
+is given to respondents. It has four parts: tests on a real network, a load test of the server, security
+testing, and an automated test suite run in two browsers. For the network tests, the researchers set up the
 server on an offline network with no internet connection, connect several phones and laptops to it,
 and work through a test plan covering access and connection, accounts and security, messaging,
 files and voice messages, voice calls, the administrator portal, and the protection of stored data.
 For every voice call, the system records the round-trip time, jitter, and packet loss. Each result is
 checked against the records the server writes, such as the audit log and the call log. Problems
-found are corrected before the respondent evaluation begins.
+found are corrected before beta testing begins.
+
+         Beta testing is the testing of the system by the people it is built for. Respondents use the
+system and rate it with the questionnaire described in Sections 3.4.1 to 3.4.3.
 
 3.4.1 respondents
 

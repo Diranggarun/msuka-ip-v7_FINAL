@@ -109,12 +109,47 @@ function table(rows) {
   return x + '</w:tbl>' + para('');
 }
 
-function mdToBody(md) {
+// Pixel size of a PNG (IHDR) or JPEG (first SOFn marker).
+function imageSize(buf, file) {
+  if (buf.toString('ascii', 1, 4) === 'PNG') return { ext: 'png', w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+  if (buf[0] === 0xFF && buf[1] === 0xD8) {
+    for (let p = 2; p + 9 < buf.length; p += 2 + buf.readUInt16BE(p + 2)) {
+      const marker = buf[p + 1];
+      if (marker >= 0xC0 && marker <= 0xCF && ![0xC4, 0xC8, 0xCC].includes(marker))
+        return { ext: 'jpeg', w: buf.readUInt16BE(p + 7), h: buf.readUInt16BE(p + 5) };
+    }
+  }
+  throw new Error('Only PNG and JPEG figures are supported: ' + file);
+}
+
+// A figure, scaled to fit 6.5 x 8 inches and centred. `imgs` collects the files
+// so build() can add them to the package and its relationships.
+const EMU_PER_INCH = 914400;
+function picture(file, caption, imgs) {
+  const data = fs.readFileSync(file);
+  const { ext, w, h } = imageSize(data, file);
+  const scale = Math.min(6.5 / w, 8 / h);                                 // portrait photos must still fit the page
+  const cx = Math.round(w * scale * EMU_PER_INCH), cy = Math.round(h * scale * EMU_PER_INCH);
+  const n = imgs.push({ data, ext });
+  const pic = `<w:r><w:drawing><wp:inline><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="Figure ${n}"/>` +
+    `<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic>` +
+    `<pic:nvPicPr><pic:cNvPr id="${n}" name="image${n}.${ext}"/><pic:cNvPicPr/></pic:nvPicPr>` +
+    `<pic:blipFill><a:blip r:embed="rIdImg${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+    `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>` +
+    `</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+  return `<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${pic}</w:p>` +
+    (caption ? `<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${runs('*' + caption + '*')}</w:p>` : '');
+}
+
+function mdToBody(md, imgs = [], baseDir = '.') {
   const lines = md.split('\n');
   const out = [];
   let i = 0;
   while (i < lines.length) {
     const ln = lines[i];
+
+    const fig = ln.match(/^!\[(.*)\]\((.+)\)\s*$/);
+    if (fig) { out.push(picture(path.resolve(baseDir, fig[2]), fig[1], imgs)); i++; continue; }
 
     // table: a header row followed by a |---| separator
     if (/^\s*\|/.test(ln) && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1] || '')) {
@@ -170,6 +205,8 @@ const CONTENT_TYPES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
 <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
 <Default Extension="xml" ContentType="application/xml"/>
+<Default Extension="png" ContentType="image/png"/>
+<Default Extension="jpeg" ContentType="image/jpeg"/>
 <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
 <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
 </Types>`;
@@ -179,9 +216,10 @@ const RELS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
 </Relationships>`;
 
-const DOC_RELS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+const docRels = imgs => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
 <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+${imgs.map((img, k) => `<Relationship Id="rIdImg${k + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${k + 1}.${img.ext}"/>`).join('\n')}
 </Relationships>`;
 
 const heading = (id, size, colour, before) =>
@@ -205,9 +243,15 @@ ${heading(3, 24, '8B1A1A', 240)}${heading(4, 22, '8B1A1A', 200)}
 function build(mdPath, outDir) {
   const md = fs.readFileSync(mdPath, 'utf8');
   const name = path.basename(mdPath, '.md');
+  const imgs = [];
+  const body = mdToBody(md, imgs, path.dirname(mdPath));
   const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
-<w:body>${mdToBody(md)}
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+ xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+ xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+ xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
+ xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+<w:body>${body}
 <w:sectPr><w:pgSz w:w="12240" w:h="15840"/>
 <w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr>
 </w:body></w:document>`;
@@ -218,7 +262,8 @@ function build(mdPath, outDir) {
     { name: '_rels/.rels',                data: Buffer.from(RELS, 'utf8') },
     { name: 'word/document.xml',          data: Buffer.from(doc, 'utf8') },
     { name: 'word/styles.xml',            data: Buffer.from(STYLES, 'utf8') },
-    { name: 'word/_rels/document.xml.rels', data: Buffer.from(DOC_RELS, 'utf8') },
+    { name: 'word/_rels/document.xml.rels', data: Buffer.from(docRels(imgs), 'utf8') },
+    ...imgs.map((img, k) => ({ name: `word/media/image${k + 1}.${img.ext}`, data: img.data })),
   ]);
   const out = path.join(outDir, name + '.docx');
   fs.writeFileSync(out, buf);

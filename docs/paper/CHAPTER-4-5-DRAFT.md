@@ -34,6 +34,8 @@ captive-portal gateway that authenticates users by voucher, and the remaining
 ports connect the access points, each placed on its own VLAN. All client
 traffic is therefore routed through the gateway.
 
+![Figure 4.1 The LinkCode smart switch (TP-Link TL-SG108E); the cables labelled "ISP" carry the internet uplinks](photos/linkcode-switch.jpg)
+
 **Table 4.1 — Alpha test results on LinkCode**
 
 | Test | Result |
@@ -84,7 +86,12 @@ equipment. The server laptop was connected by cable to a Tenda F6 router with a
 fixed address of 192.168.0.50, and a TP-Link EAP110-Outdoor access point was
 connected to the same router to provide the wireless network. The router
 assigned addresses by DHCP and had no internet uplink, so the test ran fully
-offline. Client isolation was not enabled.
+offline. Client isolation was not enabled. The access point was powered over
+its network cable by a PoE injector placed between it and the router.
+
+![Figure 4.2 Round 2 setup: the server laptop, the Tenda F6 router and the TP-Link EAP110-Outdoor access point](photos/round2-setup.jpg)
+
+![Figure 4.3 The PoE injector feeding power and data to the EAP110 access point](photos/round2-poe-ap.jpg)
 
 The test was conducted on 3 December 2026. Three phones joined the access point
 (192.168.0.103, .104 and .105) and opened the system at
@@ -108,6 +115,8 @@ testers' recollection.
 | Files | Record and send voice messages | 2 voice messages from 2 senders | Pass |
 | Calls | One-to-one voice calls between phones | 3 answered calls (Table 4.3) | Pass |
 | Admin | Open user list, pending queue, audit log, login monitor and survey results | Each view logged | Pass |
+
+![Figure 4.4 Round 2 in progress: phones connected to the dedicated network, with the administrator dashboard open on the server laptop](photos/round2-team-test.jpg)
 
 Call quality was measured by the system itself from the WebRTC connection
 statistics of each call.

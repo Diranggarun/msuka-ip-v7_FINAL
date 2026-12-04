@@ -1,11 +1,11 @@
 // Draws Figure 3.4 (3.2.3 Use Case Diagram) as docs/fig-3.4-use-case.svg.
-// Use cases match the features in server.js; the logo is scripts/logo-src/msukaip-logo-on-light.svg (same artwork the pages use).
+// Use cases match the features in server.js; the logo is scripts/logo-src/msukaip-sticker-on-light.svg (the sticker the pages use, light colourway).
 // Run: node scripts/make-use-case.js   (then render the PNG with Playwright)
 const fs = require('fs');
 const path = require('path');
 
 const INK = '#222', LINE = '#444', MAROON = '#721922';
-const logo = fs.readFileSync(path.join(__dirname, 'logo-src', 'msukaip-logo-on-light.svg')).toString('base64');
+const logo = fs.readFileSync(path.join(__dirname, 'logo-src', 'msukaip-sticker-on-light.svg')).toString('base64');
 const out = [];
 const add = s => out.push(s);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -17,8 +17,8 @@ add(`<defs><marker id="tri" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="
 
 // System boundary with logo and title
 add(`<rect x="270" y="20" width="660" height="860" rx="10" fill="#FBF8F6" stroke="${MAROON}" stroke-width="1.8"/>`);
-add(`<image x="284" y="32" width="180" height="80" href="data:image/svg+xml;base64,${logo}"/>`);
-add(`<text x="640" y="62" text-anchor="middle" font-size="17" font-weight="700" fill="${MAROON}">MSUkaIP Web-App Communication System</text>`);
+add(`<image x="527" y="80" width="146" height="130" href="data:image/svg+xml;base64,${logo}"/>`);
+add(`<text x="600" y="58" text-anchor="middle" font-size="17" font-weight="700" fill="${MAROON}">MSUkaIP Web-App Communication System</text>`);
 
 const actor = (x, y, label) => {
   add(`<circle cx="${x}" cy="${y - 38}" r="13" fill="none" stroke="${INK}" stroke-width="2"/><line x1="${x}" y1="${y - 25}" x2="${x}" y2="${y + 12}" stroke="${INK}" stroke-width="2"/><line x1="${x - 20}" y1="${y - 12}" x2="${x + 20}" y2="${y - 12}" stroke="${INK}" stroke-width="2"/><line x1="${x}" y1="${y + 12}" x2="${x - 16}" y2="${y + 40}" stroke="${INK}" stroke-width="2"/><line x1="${x}" y1="${y + 12}" x2="${x + 16}" y2="${y + 40}" stroke="${INK}" stroke-width="2"/>`);
