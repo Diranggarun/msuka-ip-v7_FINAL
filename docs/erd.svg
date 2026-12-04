@@ -1,89 +1,136 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1230" height="745" viewBox="0 0 1230 745" font-family="Segoe UI, Arial, sans-serif">
-<rect width="1230" height="745" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1230" height="813" viewBox="0 0 1230 813" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1230" height="813" fill="#ffffff"/>
 <text x="615" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#4a0000">MSUkaIP — Entity-Relationship Diagram</text>
 <defs><marker id="crow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
   <path d="M0,5 L9,0 M0,5 L9,5 M0,5 L9,10" stroke="#6B0000" fill="none" stroke-width="1.2"/></marker></defs>
-<path d="M578,372.5 C615,372.5 615,607.5 652,607.5" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
-<path d="M578,372.5 C615,372.5 615,398 652,398" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
-<path d="M578,372.5 C615,372.5 615,398 652,398" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
-<path d="M346,372.5 C309,372.5 309,447.5 272,447.5" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
-<path d="M40,306 C156,306 156,447.5 272,447.5" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
-<path d="M346,372.5 C309,372.5 309,306 272,306" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
-<path d="M578,372.5 C615,372.5 615,163 652,163" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
-<rect x="652" y="530" width="232" height="155" rx="7" fill="#fff" stroke="#6B0000" stroke-width="1.4"/>
-<path d="M652,556 h232" stroke="#6B0000" stroke-width="1.1"/>
-<rect x="652" y="530" width="232" height="26" rx="7" fill="#6B0000"/>
-<rect x="652" y="548" width="232" height="8" fill="#6B0000"/>
-<text x="662" y="548" font-size="12.5" font-weight="700" fill="#FFD700">audit_logs</text>
-<text x="662" y="569" font-size="10.5" fill="#2a1a0a" font-weight="700">id</text>
-<text x="874" y="569" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER PK</text>
-<text x="662" y="586" font-size="10.5" fill="#2a1a0a">user_id</text>
-<text x="874" y="586" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER FK</text>
-<text x="662" y="603" font-size="10.5" fill="#2a1a0a">action</text>
+<path d="M578,406.5 C768,406.5 768,255 958,255" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
+<path d="M578,406.5 C615,406.5 615,616 652,616" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
+<path d="M578,406.5 C615,406.5 615,616 652,616" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
+<path d="M272,265 C462,265 462,616 652,616" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
+<path d="M346,406.5 C309,406.5 309,548 272,548" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
+<path d="M346,406.5 C309,406.5 309,406.5 272,406.5" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
+<path d="M40,265 C156,265 156,406.5 272,406.5" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
+<path d="M346,406.5 C309,406.5 309,265 272,265" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
+<path d="M578,406.5 C615,406.5 615,381 652,381" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
+<path d="M652,171.5 C768,171.5 768,381 884,381" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
+<path d="M578,406.5 C615,406.5 615,171.5 652,171.5" stroke="#6B0000" fill="none" stroke-width="1.3" marker-end="url(#crow)" opacity=".75"/>
+<rect x="958" y="177.5" width="232" height="155" rx="7" fill="#fff" stroke="#6B0000" stroke-width="1.4"/>
+<path d="M958,203.5 h232" stroke="#6B0000" stroke-width="1.1"/>
+<rect x="958" y="177.5" width="232" height="26" rx="7" fill="#6B0000"/>
+<rect x="958" y="195.5" width="232" height="8" fill="#6B0000"/>
+<text x="968" y="195.5" font-size="12.5" font-weight="700" fill="#FFD700">audit_logs</text>
+<text x="968" y="216.5" font-size="10.5" fill="#2a1a0a" font-weight="700">id</text>
+<text x="1180" y="216.5" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER PK</text>
+<text x="968" y="233.5" font-size="10.5" fill="#2a1a0a">user_id</text>
+<text x="1180" y="233.5" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER FK</text>
+<text x="968" y="250.5" font-size="10.5" fill="#2a1a0a">action</text>
+<text x="1180" y="250.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="968" y="267.5" font-size="10.5" fill="#2a1a0a">details</text>
+<text x="1180" y="267.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="968" y="284.5" font-size="10.5" fill="#2a1a0a">ip</text>
+<text x="1180" y="284.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="968" y="301.5" font-size="10.5" fill="#2a1a0a">user_agent</text>
+<text x="1180" y="301.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="968" y="318.5" font-size="10.5" fill="#2a1a0a">created_at</text>
+<text x="1180" y="318.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="958" y="345.5" font-size="9" fill="#7a6a5a">Security-relevant actions</text>
+<text x="958" y="356.5" font-size="9" fill="#7a6a5a">with actor, IP and device.</text>
+<text x="958" y="367.5" font-size="9" fill="#7a6a5a">(RA 10173 s.20)</text>
+<rect x="652" y="479" width="232" height="274" rx="7" fill="#fff" stroke="#6B0000" stroke-width="1.4"/>
+<path d="M652,505 h232" stroke="#6B0000" stroke-width="1.1"/>
+<rect x="652" y="479" width="232" height="26" rx="7" fill="#6B0000"/>
+<rect x="652" y="497" width="232" height="8" fill="#6B0000"/>
+<text x="662" y="497" font-size="12.5" font-weight="700" fill="#FFD700">calls</text>
+<text x="662" y="518" font-size="10.5" fill="#2a1a0a" font-weight="700">id</text>
+<text x="874" y="518" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER PK</text>
+<text x="662" y="535" font-size="10.5" fill="#2a1a0a">caller_id</text>
+<text x="874" y="535" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER FK</text>
+<text x="662" y="552" font-size="10.5" fill="#2a1a0a">receiver_id</text>
+<text x="874" y="552" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER FK</text>
+<text x="662" y="569" font-size="10.5" fill="#2a1a0a">status</text>
+<text x="874" y="569" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="662" y="586" font-size="10.5" fill="#2a1a0a">started_at</text>
+<text x="874" y="586" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="662" y="603" font-size="10.5" fill="#2a1a0a">ended_at</text>
 <text x="874" y="603" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="662" y="620" font-size="10.5" fill="#2a1a0a">details</text>
-<text x="874" y="620" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="662" y="620" font-size="10.5" fill="#2a1a0a">duration</text>
+<text x="874" y="620" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER</text>
 <text x="662" y="637" font-size="10.5" fill="#2a1a0a">created_at</text>
 <text x="874" y="637" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="662" y="654" font-size="10.5" fill="#2a1a0a">ip</text>
-<text x="874" y="654" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="662" y="671" font-size="10.5" fill="#2a1a0a">user_agent</text>
-<text x="874" y="671" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="652" y="698" font-size="9" fill="#7a6a5a">Security-relevant actions</text>
-<text x="652" y="709" font-size="9" fill="#7a6a5a">with actor, IP and device.</text>
-<text x="652" y="720" font-size="9" fill="#7a6a5a">(RA 10173 s.20)</text>
-<rect x="652" y="312" width="232" height="172" rx="7" fill="#fff" stroke="#6B0000" stroke-width="1.4"/>
-<path d="M652,338 h232" stroke="#6B0000" stroke-width="1.1"/>
-<rect x="652" y="312" width="232" height="26" rx="7" fill="#6B0000"/>
-<rect x="652" y="330" width="232" height="8" fill="#6B0000"/>
-<text x="662" y="330" font-size="12.5" font-weight="700" fill="#FFD700">calls</text>
-<text x="662" y="351" font-size="10.5" fill="#2a1a0a" font-weight="700">id</text>
-<text x="874" y="351" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER PK</text>
-<text x="662" y="368" font-size="10.5" fill="#2a1a0a">caller_id</text>
-<text x="874" y="368" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER FK</text>
-<text x="662" y="385" font-size="10.5" fill="#2a1a0a">receiver_id</text>
-<text x="874" y="385" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER FK</text>
-<text x="662" y="402" font-size="10.5" fill="#2a1a0a">status</text>
+<text x="662" y="654" font-size="10.5" fill="#2a1a0a">group_id</text>
+<text x="874" y="654" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER FK</text>
+<text x="662" y="671" font-size="10.5" fill="#2a1a0a">participants</text>
+<text x="874" y="671" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER</text>
+<text x="662" y="688" font-size="10.5" fill="#2a1a0a">avg_rtt_ms</text>
+<text x="874" y="688" font-size="9" text-anchor="end" fill="#8a7a6a">REAL</text>
+<text x="662" y="705" font-size="10.5" fill="#2a1a0a">avg_jitter_ms</text>
+<text x="874" y="705" font-size="9" text-anchor="end" fill="#8a7a6a">REAL</text>
+<text x="662" y="722" font-size="10.5" fill="#2a1a0a">packet_loss_pct</text>
+<text x="874" y="722" font-size="9" text-anchor="end" fill="#8a7a6a">REAL</text>
+<text x="662" y="739" font-size="10.5" fill="#2a1a0a">quality_reports</text>
+<text x="874" y="739" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER</text>
+<text x="652" y="766" font-size="9" fill="#7a6a5a">Voice call records.</text>
+<text x="652" y="777" font-size="9" fill="#7a6a5a">Audio is peer-to-peer and</text>
+<text x="652" y="788" font-size="9" fill="#7a6a5a">is never stored.</text>
+<rect x="40" y="496" width="232" height="104" rx="7" fill="#fff" stroke="#6B0000" stroke-width="1.4"/>
+<path d="M40,522 h232" stroke="#6B0000" stroke-width="1.1"/>
+<rect x="40" y="496" width="232" height="26" rx="7" fill="#6B0000"/>
+<rect x="40" y="514" width="232" height="8" fill="#6B0000"/>
+<text x="50" y="514" font-size="12.5" font-weight="700" fill="#FFD700">conv_reads</text>
+<text x="50" y="535" font-size="10.5" fill="#2a1a0a" font-weight="700">conv_key</text>
+<text x="262" y="535" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT PK</text>
+<text x="50" y="552" font-size="10.5" fill="#2a1a0a" font-weight="700">user_id</text>
+<text x="262" y="552" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER PK</text>
+<text x="50" y="569" font-size="10.5" fill="#2a1a0a">last_read_id</text>
+<text x="262" y="569" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER</text>
+<text x="50" y="586" font-size="10.5" fill="#2a1a0a">updated_at</text>
+<text x="262" y="586" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="40" y="613" font-size="9" fill="#7a6a5a">Newest message each user</text>
+<text x="40" y="624" font-size="9" fill="#7a6a5a">has seen in a chat</text>
+<text x="40" y="635" font-size="9" fill="#7a6a5a">("Seen" receipts).</text>
+<rect x="40" y="363" width="232" height="87" rx="7" fill="#fff" stroke="#6B0000" stroke-width="1.4"/>
+<path d="M40,389 h232" stroke="#6B0000" stroke-width="1.1"/>
+<rect x="40" y="363" width="232" height="26" rx="7" fill="#6B0000"/>
+<rect x="40" y="381" width="232" height="8" fill="#6B0000"/>
+<text x="50" y="381" font-size="12.5" font-weight="700" fill="#FFD700">group_members</text>
+<text x="50" y="402" font-size="10.5" fill="#2a1a0a" font-weight="700">id</text>
+<text x="262" y="402" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER PK</text>
+<text x="50" y="419" font-size="10.5" fill="#2a1a0a">group_id</text>
+<text x="262" y="419" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER FK</text>
+<text x="50" y="436" font-size="10.5" fill="#2a1a0a">user_id</text>
+<text x="262" y="436" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER FK</text>
+<text x="40" y="463" font-size="9" fill="#7a6a5a">Resolves users &lt;-&gt; groups.</text>
+<text x="40" y="474" font-size="9" fill="#7a6a5a">UNIQUE(group_id, user_id).</text>
+<rect x="40" y="213" width="232" height="104" rx="7" fill="#fff" stroke="#6B0000" stroke-width="1.4"/>
+<path d="M40,239 h232" stroke="#6B0000" stroke-width="1.1"/>
+<rect x="40" y="213" width="232" height="26" rx="7" fill="#6B0000"/>
+<rect x="40" y="231" width="232" height="8" fill="#6B0000"/>
+<text x="50" y="231" font-size="12.5" font-weight="700" fill="#FFD700">groups_table</text>
+<text x="50" y="252" font-size="10.5" fill="#2a1a0a" font-weight="700">id</text>
+<text x="262" y="252" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER PK</text>
+<text x="50" y="269" font-size="10.5" fill="#2a1a0a">name</text>
+<text x="262" y="269" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="50" y="286" font-size="10.5" fill="#2a1a0a">created_by</text>
+<text x="262" y="286" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER FK</text>
+<text x="50" y="303" font-size="10.5" fill="#2a1a0a">created_at</text>
+<text x="262" y="303" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="40" y="330" font-size="9" fill="#7a6a5a">Group chats.</text>
+<rect x="652" y="329" width="232" height="104" rx="7" fill="#fff" stroke="#6B0000" stroke-width="1.4"/>
+<path d="M652,355 h232" stroke="#6B0000" stroke-width="1.1"/>
+<rect x="652" y="329" width="232" height="26" rx="7" fill="#6B0000"/>
+<rect x="652" y="347" width="232" height="8" fill="#6B0000"/>
+<text x="662" y="347" font-size="12.5" font-weight="700" fill="#FFD700">message_reactions</text>
+<text x="662" y="368" font-size="10.5" fill="#2a1a0a" font-weight="700">message_id</text>
+<text x="874" y="368" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER PK</text>
+<text x="662" y="385" font-size="10.5" fill="#2a1a0a" font-weight="700">user_id</text>
+<text x="874" y="385" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER PK</text>
+<text x="662" y="402" font-size="10.5" fill="#2a1a0a">emoji</text>
 <text x="874" y="402" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="662" y="419" font-size="10.5" fill="#2a1a0a">started_at</text>
+<text x="662" y="419" font-size="10.5" fill="#2a1a0a">created_at</text>
 <text x="874" y="419" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="662" y="436" font-size="10.5" fill="#2a1a0a">ended_at</text>
-<text x="874" y="436" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="662" y="453" font-size="10.5" fill="#2a1a0a">duration</text>
-<text x="874" y="453" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER</text>
-<text x="662" y="470" font-size="10.5" fill="#2a1a0a">created_at</text>
-<text x="874" y="470" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="652" y="497" font-size="9" fill="#7a6a5a">Voice call records.</text>
-<text x="652" y="508" font-size="9" fill="#7a6a5a">Audio is peer-to-peer and</text>
-<text x="652" y="519" font-size="9" fill="#7a6a5a">is never stored.</text>
-<rect x="40" y="404" width="232" height="87" rx="7" fill="#fff" stroke="#6B0000" stroke-width="1.4"/>
-<path d="M40,430 h232" stroke="#6B0000" stroke-width="1.1"/>
-<rect x="40" y="404" width="232" height="26" rx="7" fill="#6B0000"/>
-<rect x="40" y="422" width="232" height="8" fill="#6B0000"/>
-<text x="50" y="422" font-size="12.5" font-weight="700" fill="#FFD700">group_members</text>
-<text x="50" y="443" font-size="10.5" fill="#2a1a0a" font-weight="700">id</text>
-<text x="262" y="443" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER PK</text>
-<text x="50" y="460" font-size="10.5" fill="#2a1a0a">group_id</text>
-<text x="262" y="460" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER FK</text>
-<text x="50" y="477" font-size="10.5" fill="#2a1a0a">user_id</text>
-<text x="262" y="477" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER FK</text>
-<text x="40" y="504" font-size="9" fill="#7a6a5a">Resolves users &lt;-&gt; groups.</text>
-<text x="40" y="515" font-size="9" fill="#7a6a5a">UNIQUE(group_id, user_id).</text>
-<rect x="40" y="254" width="232" height="104" rx="7" fill="#fff" stroke="#6B0000" stroke-width="1.4"/>
-<path d="M40,280 h232" stroke="#6B0000" stroke-width="1.1"/>
-<rect x="40" y="254" width="232" height="26" rx="7" fill="#6B0000"/>
-<rect x="40" y="272" width="232" height="8" fill="#6B0000"/>
-<text x="50" y="272" font-size="12.5" font-weight="700" fill="#FFD700">groups_table</text>
-<text x="50" y="293" font-size="10.5" fill="#2a1a0a" font-weight="700">id</text>
-<text x="262" y="293" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER PK</text>
-<text x="50" y="310" font-size="10.5" fill="#2a1a0a">name</text>
-<text x="262" y="310" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="50" y="327" font-size="10.5" fill="#2a1a0a">created_by</text>
-<text x="262" y="327" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER FK</text>
-<text x="50" y="344" font-size="10.5" fill="#2a1a0a">created_at</text>
-<text x="262" y="344" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="40" y="371" font-size="9" fill="#7a6a5a">Group chats.</text>
-<rect x="652" y="60" width="232" height="206" rx="7" fill="#fff" stroke="#6B0000" stroke-width="1.4"/>
+<text x="652" y="446" font-size="9" fill="#7a6a5a">One emoji per user</text>
+<text x="652" y="457" font-size="9" fill="#7a6a5a">per message.</text>
+<rect x="652" y="60" width="232" height="223" rx="7" fill="#fff" stroke="#6B0000" stroke-width="1.4"/>
 <path d="M652,86 h232" stroke="#6B0000" stroke-width="1.1"/>
 <rect x="652" y="60" width="232" height="26" rx="7" fill="#6B0000"/>
 <rect x="652" y="78" width="232" height="8" fill="#6B0000"/>
@@ -108,68 +155,75 @@
 <text x="874" y="235" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
 <text x="662" y="252" font-size="10.5" fill="#2a1a0a">created_at</text>
 <text x="874" y="252" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="652" y="279" font-size="9" fill="#7a6a5a">One row per message.</text>
-<text x="652" y="290" font-size="9" fill="#7a6a5a">Body encrypted at rest</text>
-<text x="652" y="301" font-size="9" fill="#7a6a5a">(AES-256-GCM).</text>
-<rect x="958" y="244" width="232" height="257" rx="7" fill="#fff" stroke="#6B0000" stroke-width="1.4"/>
-<path d="M958,270 h232" stroke="#6B0000" stroke-width="1.1"/>
-<rect x="958" y="244" width="232" height="26" rx="7" fill="#6B0000"/>
-<rect x="958" y="262" width="232" height="8" fill="#6B0000"/>
-<text x="968" y="262" font-size="12.5" font-weight="700" fill="#FFD700">survey_responses</text>
-<text x="968" y="283" font-size="10.5" fill="#2a1a0a" font-weight="700">id</text>
-<text x="1180" y="283" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER PK</text>
-<text x="968" y="300" font-size="10.5" fill="#2a1a0a">respondent_name</text>
-<text x="1180" y="300" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="968" y="317" font-size="10.5" fill="#2a1a0a">respondent_type</text>
-<text x="1180" y="317" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="968" y="334" font-size="10.5" fill="#2a1a0a">device</text>
-<text x="1180" y="334" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="968" y="351" font-size="10.5" fill="#2a1a0a">response_date</text>
-<text x="1180" y="351" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="968" y="368" font-size="10.5" fill="#2a1a0a">scores_json</text>
-<text x="1180" y="368" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="968" y="385" font-size="10.5" fill="#2a1a0a">mean_a</text>
-<text x="1180" y="385" font-size="9" text-anchor="end" fill="#8a7a6a">REAL</text>
-<text x="968" y="402" font-size="10.5" fill="#2a1a0a">mean_b</text>
-<text x="1180" y="402" font-size="9" text-anchor="end" fill="#8a7a6a">REAL</text>
-<text x="968" y="419" font-size="10.5" fill="#2a1a0a">mean_c</text>
-<text x="1180" y="419" font-size="9" text-anchor="end" fill="#8a7a6a">REAL</text>
-<text x="968" y="436" font-size="10.5" fill="#2a1a0a">mean_d</text>
-<text x="1180" y="436" font-size="9" text-anchor="end" fill="#8a7a6a">REAL</text>
-<text x="968" y="453" font-size="10.5" fill="#2a1a0a">overall</text>
-<text x="1180" y="453" font-size="9" text-anchor="end" fill="#8a7a6a">REAL</text>
-<text x="968" y="470" font-size="10.5" fill="#2a1a0a">created_at</text>
-<text x="1180" y="470" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="968" y="487" font-size="10.5" fill="#2a1a0a">notes</text>
-<text x="1180" y="487" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="958" y="514" font-size="9" fill="#7a6a5a">Evaluation results.</text>
-<text x="958" y="525" font-size="9" fill="#7a6a5a">NO link to users — that</text>
-<text x="958" y="536" font-size="9" fill="#7a6a5a">absence is what makes the</text>
-<text x="958" y="547" font-size="9" fill="#7a6a5a">survey anonymous.</text>
-<rect x="346" y="278" width="232" height="189" rx="7" fill="#fff" stroke="#6B0000" stroke-width="1.4"/>
-<path d="M346,304 h232" stroke="#6B0000" stroke-width="1.1"/>
-<rect x="346" y="278" width="232" height="26" rx="7" fill="#6B0000"/>
-<rect x="346" y="296" width="232" height="8" fill="#6B0000"/>
-<text x="356" y="296" font-size="12.5" font-weight="700" fill="#FFD700">users</text>
-<text x="356" y="317" font-size="10.5" fill="#2a1a0a" font-weight="700">id</text>
-<text x="568" y="317" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER PK</text>
-<text x="356" y="334" font-size="10.5" fill="#2a1a0a">name</text>
-<text x="568" y="334" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="356" y="351" font-size="10.5" fill="#2a1a0a">email</text>
-<text x="568" y="351" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="356" y="368" font-size="10.5" fill="#2a1a0a">password_hash</text>
-<text x="568" y="368" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="356" y="385" font-size="10.5" fill="#2a1a0a">role</text>
-<text x="568" y="385" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="356" y="402" font-size="10.5" fill="#2a1a0a">account_status</text>
-<text x="568" y="402" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="356" y="419" font-size="10.5" fill="#2a1a0a">status</text>
-<text x="568" y="419" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="356" y="436" font-size="10.5" fill="#2a1a0a">created_at</text>
-<text x="568" y="436" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
-<text x="356" y="453" font-size="10.5" fill="#2a1a0a">token_version</text>
-<text x="568" y="453" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER</text>
-<text x="346" y="480" font-size="9" fill="#7a6a5a">Accounts, roles, bcrypt hash,</text>
-<text x="346" y="491" font-size="9" fill="#7a6a5a">and the token version used</text>
-<text x="346" y="502" font-size="9" fill="#7a6a5a">for session revocation.</text>
+<text x="662" y="269" font-size="10.5" fill="#2a1a0a">reply_to</text>
+<text x="874" y="269" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER</text>
+<text x="652" y="296" font-size="9" fill="#7a6a5a">Body encrypted at rest (AES-256-GCM).</text>
+<text x="652" y="307" font-size="9" fill="#7a6a5a">reply_to = the quoted message.</text>
+<rect x="958" y="378.5" width="232" height="257" rx="7" fill="#fff" stroke="#6B0000" stroke-width="1.4"/>
+<path d="M958,404.5 h232" stroke="#6B0000" stroke-width="1.1"/>
+<rect x="958" y="378.5" width="232" height="26" rx="7" fill="#6B0000"/>
+<rect x="958" y="396.5" width="232" height="8" fill="#6B0000"/>
+<text x="968" y="396.5" font-size="12.5" font-weight="700" fill="#FFD700">survey_responses</text>
+<text x="968" y="417.5" font-size="10.5" fill="#2a1a0a" font-weight="700">id</text>
+<text x="1180" y="417.5" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER PK</text>
+<text x="968" y="434.5" font-size="10.5" fill="#2a1a0a">respondent_name</text>
+<text x="1180" y="434.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="968" y="451.5" font-size="10.5" fill="#2a1a0a">respondent_type</text>
+<text x="1180" y="451.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="968" y="468.5" font-size="10.5" fill="#2a1a0a">device</text>
+<text x="1180" y="468.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="968" y="485.5" font-size="10.5" fill="#2a1a0a">response_date</text>
+<text x="1180" y="485.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="968" y="502.5" font-size="10.5" fill="#2a1a0a">scores_json</text>
+<text x="1180" y="502.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="968" y="519.5" font-size="10.5" fill="#2a1a0a">mean_a</text>
+<text x="1180" y="519.5" font-size="9" text-anchor="end" fill="#8a7a6a">REAL</text>
+<text x="968" y="536.5" font-size="10.5" fill="#2a1a0a">mean_b</text>
+<text x="1180" y="536.5" font-size="9" text-anchor="end" fill="#8a7a6a">REAL</text>
+<text x="968" y="553.5" font-size="10.5" fill="#2a1a0a">mean_c</text>
+<text x="1180" y="553.5" font-size="9" text-anchor="end" fill="#8a7a6a">REAL</text>
+<text x="968" y="570.5" font-size="10.5" fill="#2a1a0a">mean_d</text>
+<text x="1180" y="570.5" font-size="9" text-anchor="end" fill="#8a7a6a">REAL</text>
+<text x="968" y="587.5" font-size="10.5" fill="#2a1a0a">overall</text>
+<text x="1180" y="587.5" font-size="9" text-anchor="end" fill="#8a7a6a">REAL</text>
+<text x="968" y="604.5" font-size="10.5" fill="#2a1a0a">created_at</text>
+<text x="1180" y="604.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="968" y="621.5" font-size="10.5" fill="#2a1a0a">notes</text>
+<text x="1180" y="621.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="958" y="648.5" font-size="9" fill="#7a6a5a">Evaluation results.</text>
+<text x="958" y="659.5" font-size="9" fill="#7a6a5a">NO link to users — that</text>
+<text x="958" y="670.5" font-size="9" fill="#7a6a5a">absence is what makes the</text>
+<text x="958" y="681.5" font-size="9" fill="#7a6a5a">survey anonymous.</text>
+<rect x="346" y="286.5" width="232" height="240" rx="7" fill="#fff" stroke="#6B0000" stroke-width="1.4"/>
+<path d="M346,312.5 h232" stroke="#6B0000" stroke-width="1.1"/>
+<rect x="346" y="286.5" width="232" height="26" rx="7" fill="#6B0000"/>
+<rect x="346" y="304.5" width="232" height="8" fill="#6B0000"/>
+<text x="356" y="304.5" font-size="12.5" font-weight="700" fill="#FFD700">users</text>
+<text x="356" y="325.5" font-size="10.5" fill="#2a1a0a" font-weight="700">id</text>
+<text x="568" y="325.5" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER PK</text>
+<text x="356" y="342.5" font-size="10.5" fill="#2a1a0a">name</text>
+<text x="568" y="342.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="356" y="359.5" font-size="10.5" fill="#2a1a0a">email</text>
+<text x="568" y="359.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="356" y="376.5" font-size="10.5" fill="#2a1a0a">password_hash</text>
+<text x="568" y="376.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="356" y="393.5" font-size="10.5" fill="#2a1a0a">role</text>
+<text x="568" y="393.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="356" y="410.5" font-size="10.5" fill="#2a1a0a">account_status</text>
+<text x="568" y="410.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="356" y="427.5" font-size="10.5" fill="#2a1a0a">status</text>
+<text x="568" y="427.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="356" y="444.5" font-size="10.5" fill="#2a1a0a">token_version</text>
+<text x="568" y="444.5" font-size="9" text-anchor="end" fill="#8a7a6a">INTEGER</text>
+<text x="356" y="461.5" font-size="10.5" fill="#2a1a0a">created_at</text>
+<text x="568" y="461.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="356" y="478.5" font-size="10.5" fill="#2a1a0a">agreed_at</text>
+<text x="568" y="478.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="356" y="495.5" font-size="10.5" fill="#2a1a0a">deactivated_at</text>
+<text x="568" y="495.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="356" y="512.5" font-size="10.5" fill="#2a1a0a">reset_requested_at</text>
+<text x="568" y="512.5" font-size="9" text-anchor="end" fill="#8a7a6a">TEXT</text>
+<text x="346" y="539.5" font-size="9" fill="#7a6a5a">Accounts, roles, bcrypt hash,</text>
+<text x="346" y="550.5" font-size="9" fill="#7a6a5a">token version (session revocation)</text>
+<text x="346" y="561.5" font-size="9" fill="#7a6a5a">and pending password-reset time.</text>
 </svg>

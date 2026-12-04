@@ -13,19 +13,21 @@ const fs = require('fs');
 const path = require('path');
 const db = require('../backend/db');
 
-// Left-to-right column layout. users sits in the middle because six of the
-// seven relationships terminate on it; survey_responses is placed apart
-// because it deliberately has none.
+// Left-to-right column layout. users sits in the middle because most
+// relationships terminate on it; survey_responses is placed apart because it
+// deliberately has none.
 const LAYOUT = [
-  ['groups_table', 'group_members'],
+  ['groups_table', 'group_members', 'conv_reads'],
   ['users'],
-  ['messages', 'calls', 'audit_logs'],
-  ['survey_responses'],
+  ['messages', 'message_reactions', 'calls'],
+  ['audit_logs', 'survey_responses'],
 ];
 
 const NOTE = {
-  users: 'Accounts, roles, bcrypt hash,\nand the token version used\nfor session revocation.',
-  messages: 'One row per message.\nBody encrypted at rest\n(AES-256-GCM).',
+  users: 'Accounts, roles, bcrypt hash,\ntoken version (session revocation)\nand pending password-reset time.',
+  messages: 'Body encrypted at rest (AES-256-GCM).\nreply_to = the quoted message.',
+  message_reactions: 'One emoji per user\nper message.',
+  conv_reads: 'Newest message each user\nhas seen in a chat\n("Seen" receipts).',
   groups_table: 'Group chats.',
   group_members: 'Resolves users <-> groups.\nUNIQUE(group_id, user_id).',
   calls: 'Voice call records.\nAudio is peer-to-peer and\nis never stored.',
@@ -34,6 +36,7 @@ const NOTE = {
 };
 
 (async () => {
+  await db.ensureSchema(); // run with SQLITE_PATH=<temp file> so the real database is never touched
   const [tables] = await db.query(
     "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name");
 

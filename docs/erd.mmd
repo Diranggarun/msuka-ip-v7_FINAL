@@ -4,9 +4,9 @@ erDiagram
         integer user_id FK
         text action
         text details
-        text created_at
         text ip
         text user_agent
+        text created_at
     }
     calls {
         integer id PK
@@ -17,6 +17,18 @@ erDiagram
         text ended_at
         integer duration
         text created_at
+        integer group_id FK
+        integer participants
+        real avg_rtt_ms
+        real avg_jitter_ms
+        real packet_loss_pct
+        integer quality_reports
+    }
+    conv_reads {
+        text conv_key PK
+        integer user_id PK
+        integer last_read_id
+        text updated_at
     }
     group_members {
         integer id PK
@@ -27,6 +39,12 @@ erDiagram
         integer id PK
         text name
         integer created_by FK
+        text created_at
+    }
+    message_reactions {
+        integer message_id PK
+        integer user_id PK
+        text emoji
         text created_at
     }
     messages {
@@ -40,6 +58,7 @@ erDiagram
         integer file_size
         text file_type
         text created_at
+        integer reply_to
     }
     survey_responses {
         integer id PK
@@ -64,13 +83,20 @@ erDiagram
         text role
         text account_status
         text status
-        text created_at
         integer token_version
+        text created_at
+        text agreed_at
+        text deactivated_at
+        text reset_requested_at
     }
     users ||--o{ audit_logs : "user_id"
     users ||--o{ calls : "receiver_id"
     users ||--o{ calls : "caller_id"
+    groups_table ||--o{ calls : "group_id"
+    users ||--o{ conv_reads : "user_id"
     users ||--o{ group_members : "user_id"
     groups_table ||--o{ group_members : "group_id"
     users ||--o{ groups_table : "created_by"
+    users ||--o{ message_reactions : "user_id"
+    messages ||--o{ message_reactions : "message_id"
     users ||--o{ messages : "sender_id"
