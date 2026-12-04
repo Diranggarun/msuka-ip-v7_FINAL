@@ -69,7 +69,8 @@ academic stress.
 needs of CICS students and faculty. The system will support text messaging, image transfer, and
 audio communication through the local Wi-Fi network, without relying on the internet. Server
 administrators will assist with monitoring system security and maintaining stable local network
-performance. The system will be implemented across existing Wi-Fi access points surrounding the
+performance. The system is intended to run on LinkCode, the college's existing student wireless
+network operated by the CICS LinkCode Student Council, across the access points surrounding the
 college.
 
          The researchers will study relevant technologies such as Voice over IP (VoIP), TCP, and
@@ -139,7 +140,8 @@ for the study.
 Limitation
 
          This project is limited to the physical coverage area of the CICS building. Users must
-connect to the college's Wi-Fi network to access the system. All features, including text messaging,
+connect to the college's LinkCode Wi-Fi network to access the system, and the network must
+provide MSUkaIP with its own VLAN in which connected devices can reach one another. All features, including text messaging,
 lightweight image sharing, file sharing with Docs and PDFs and audio communication, are
 restricted to this local network environment. User authentication requires valid institutional email
 credentials. Furthermore, file sharing and image sharing is strictly limited to a maximum size of
@@ -255,12 +257,12 @@ performance. According to Wang (2001), QoS is essential for networks that handle
 types, as it provides the mechanisms necessary to minimize "jitter," packet loss, and latency for
 time-sensitive applications. This theory is fundamentally critical to the MSUkaIP system,
 particularly for its Voice over IP (VoIP) module. Because voice data is transmitted via User
-Datagram Protocol (UDP), it is highly sensitive to network congestion. By applying QoS principles,
-the system can prioritize voice packets over standard text or file transfers within the CICS Local
-Area Network. This ensures that even during periods of high local network activity within the
-department, audio communication remains clear and uninterrupted independently of external
-internet conditions, directly supporting the project's objective of providing a high-quality, real-time
-institutional communication tool.
+Datagram Protocol (UDP), it is highly sensitive to network congestion. MSUkaIP applies QoS
+principles by sending voice directly between devices over UDP, separate from the text and file
+traffic that passes through the server, and by measuring the latency, jitter, and packet loss of every
+call. Prioritizing voice packets on a busy network is a function of the access points, which can be
+configured to do so when the system is deployed. This supports the project's objective of providing
+a high-quality, real-time institutional communication tool.
 
 2.1.5 Real-Time Communication (RTC) Theory
          The Real-Time Communication theory refers to the framework of protocols and
@@ -422,7 +424,9 @@ Institutional Email Auth                       (Primary                  (Primar
 
 Sciences (CICS) of Mindanao State University - Main Campus. As a leading institution for
 technology education, the college is equipped with a Local Area Network (LAN) and various Wi-
-Fi access points distributed across its buildings. Despite this infrastructure, the current mode of
+Fi access points distributed across its buildings. Student wireless access is provided by LinkCode,
+a network operated by the CICS LinkCode Student Council, which is the network MSUkaIP is
+intended to run on. Despite this infrastructure, the current mode of
 communication for academic materials relies heavily on internet-dependent platforms such as
 Facebook Messenger, Google Classroom and Telegram.
 
@@ -703,11 +707,16 @@ college using the existing LinkCode network topology of the college. It illustra
 server is connected to the college switches, access points, and wired backbone, and how data flows
 through these paths to deliver messaging, VoIP.
 
-         The local MSUkaIP server is placed inside the college network and connected to the
-LinkCode-managed switches and Wi-Fi access points. From there, data is delivered directly to
-students, faculty, and admins through college Wi-Fi. This ensures fast, secure, low-latency
-communication since all traffic stays within the local LinkCode infrastructure without using the
-external internet.
+         LinkCode is built around a managed (smart) switch. Two ports receive the internet uplinks,
+one connects an OpenWrt gateway that handles voucher login, DHCP, and the firewall, and the rest
+connect access points, each on its own VLAN. These VLANs use client isolation, which lets a device
+reach only the gateway and the internet. MSUkaIP needs devices to reach the server and, for voice
+calls, one another, so it is given its own VLAN (VLAN 50) with no voucher login and no client
+isolation. The MSUkaIP server is connected to the switch by Ethernet cable with a fixed address,
+and one access point on VLAN 50 broadcasts the system's Wi-Fi network. Messages and files travel
+from the device through the access point and switch to the server; voice travels directly between
+devices through the access point. All traffic stays within LinkCode without using the external
+internet, and the rest of LinkCode is left unchanged.
 
 3.3 Development
 
@@ -871,7 +880,18 @@ F. Optional Devices
          The testing phase ensures that MSUkaIP functions reliably under real-world academic
 conditions. It directly supports the project's objective of evaluating system performance and
 usability within the CICS LAN environment. Testing focuses on message delivery speed, VoIP
-quality, system accessibility, and user satisfaction.
+quality, system accessibility, and user satisfaction. It is carried out in stages: automated testing
+during development, alpha testing by the researchers, a load test of the server, security testing,
+and an evaluation by respondents.
+
+         Alpha testing is the testing of the complete system by the researchers themselves, on the
+kind of network it is meant to run on, before it is given to respondents. The researchers set up the
+server on an offline network with no internet connection, connect several phones and laptops to it,
+and work through a test plan covering access and connection, accounts and security, messaging,
+files and voice messages, voice calls, the administrator portal, and the protection of stored data.
+For every voice call, the system records the round-trip time, jitter, and packet loss. Each result is
+checked against the records the server writes, such as the audit log and the call log. Problems
+found are corrected before the respondent evaluation begins.
 
 3.4.1 respondents
 
@@ -890,9 +910,9 @@ Respondent Groups:
                They assess how the system supports class announcements, academic
                    coordination, and message clarity.
 
-    3. CICS Network Administrators
-               They evaluate system behavior on the LAN, VoIP performance, and server load
-                   handling.
+System behavior on the LAN and VoIP performance are not rated by a separate respondent
+group. They are measured by the researchers through field tests on the network, reported in
+Chapter 4.
 
 A total of 20-30 respondents will participate in functional testing and system evaluation.
 
@@ -902,7 +922,7 @@ System Testing Procedure
       Stage                                        Description
 Preparation
              Respondents from the College of Information and Computing Sciences
-             (students, faculty, administrators) are identified. They are provided with
+             (students and faculty) are identified. They are provided with
              instructions and given access to the system within the LAN environment.
 Test Execution  Respondents perform the system's core functions, including logging in,
                 sending and receiving messages, joining channels, uploading and
@@ -921,8 +941,9 @@ Consolidation   Any issues encountered by the respondents are documented.
          A structured questionnaire is used to evaluate system performance and user experience.
 
 This tool ensures standardized data collection and aligns with the theories presented in Chapter 2,
-particularly Social Presence Theory and Channel Expansion Theory, which emphasize user
-perception and familiarity.
+particularly the Technology Acceptance Model, whose perceived ease of use and perceived
+usefulness correspond to Sections A and D, and Quality of Service and Real-Time Communication
+theory, which Sections B and C measure from the user's side.
 Questionnaire Components:
 A. System Usability
 

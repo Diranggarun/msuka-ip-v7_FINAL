@@ -1,11 +1,11 @@
 // Draws Figure 3.4 (3.2.3 Use Case Diagram) as docs/fig-3.4-use-case.svg.
-// Use cases match the features in server.js; the logo is frontend/msukaip-logo.png.
+// Use cases match the features in server.js; the logo is scripts/logo-src/msukaip-logo-on-light.svg (same artwork the pages use).
 // Run: node scripts/make-use-case.js   (then render the PNG with Playwright)
 const fs = require('fs');
 const path = require('path');
 
 const INK = '#222', LINE = '#444', MAROON = '#721922';
-const logo = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'msukaip-logo.png')).toString('base64');
+const logo = fs.readFileSync(path.join(__dirname, 'logo-src', 'msukaip-logo-on-light.svg')).toString('base64');
 const out = [];
 const add = s => out.push(s);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -17,7 +17,7 @@ add(`<defs><marker id="tri" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="
 
 // System boundary with logo and title
 add(`<rect x="270" y="20" width="660" height="860" rx="10" fill="#FBF8F6" stroke="${MAROON}" stroke-width="1.8"/>`);
-add(`<image x="276" y="8" width="150" height="150" href="data:image/png;base64,${logo}"/>`);
+add(`<image x="284" y="32" width="180" height="80" href="data:image/svg+xml;base64,${logo}"/>`);
 add(`<text x="640" y="62" text-anchor="middle" font-size="17" font-weight="700" fill="${MAROON}">MSUkaIP Web-App Communication System</text>`);
 
 const actor = (x, y, label) => {
