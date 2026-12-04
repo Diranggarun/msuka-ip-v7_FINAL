@@ -1,134 +1,124 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="950" viewBox="0 0 1200 950" font-family="Segoe UI, Arial, sans-serif">
-<rect width="1200" height="950" fill="#fff"/>
-<defs>
- <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
- <marker id="red" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B03030"/></marker>
-</defs>
-
-<!-- LAN boundary -->
-<rect x="14" y="36" width="1172" height="604" rx="10" fill="#fff" stroke="#888" stroke-width="1.6" stroke-dasharray="8 5"/>
-<text x="30" y="62" font-size="14" fill="#666" font-weight="700">CICS Local Area Network — runs fully offline, no internet connection needed</text>
-
-<!-- Devices -->
-<rect x="80" y="100" width="250" height="110" rx="6" fill="#fff" stroke="#2F5597" stroke-width="1.5"/>
-<path d="M80,128 V106 Q80,100 86,100 H324 Q330,100 330,106 V128 Z" fill="#2F5597"/>
-<text x="205" y="119" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">Device A — Student / Faculty</text>
-<text x="92" y="150" font-size="12.5" fill="#222">Browser: index.html</text>
-<text x="92" y="168" font-size="12.5" fill="#222">Sends a message or starts a call</text>
-<text x="92" y="186" font-size="12.5" fill="#222">Phone or laptop on Wi-Fi</text>
-
-<rect x="80" y="280" width="250" height="90" rx="6" fill="#fff" stroke="#2F5597" stroke-width="1.5"/>
-<path d="M80,308 V286 Q80,280 86,280 H324 Q330,280 330,286 V308 Z" fill="#2F5597"/>
-<text x="205" y="299" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">Administrator device</text>
-<text x="92" y="330" font-size="12.5" fill="#222">Browser: admin.html</text>
-<text x="92" y="348" font-size="12.5" fill="#222">Admin dashboard only</text>
-
-<rect x="80" y="440" width="250" height="110" rx="6" fill="#fff" stroke="#2F5597" stroke-width="1.5"/>
-<path d="M80,468 V446 Q80,440 86,440 H324 Q330,440 330,446 V468 Z" fill="#2F5597"/>
-<text x="205" y="459" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">Device B — Student / Faculty</text>
-<text x="92" y="490" font-size="12.5" fill="#222">Browser: index.html</text>
-<text x="92" y="508" font-size="12.5" fill="#222">Receives the message or call</text>
-<text x="92" y="526" font-size="12.5" fill="#222">Phone or laptop on Wi-Fi</text>
-
-<!-- Server -->
-<rect x="450" y="90" width="360" height="530" rx="6" fill="#F7F9FC" stroke="#2F5597" stroke-width="1.8"/>
-<path d="M450,122 V96 Q450,90 456,90 H804 Q810,90 810,96 V122 Z" fill="#2F5597"/>
-<text x="630" y="111" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">Local Server — Node.js (server.js)</text>
-
-<rect x="470" y="134" width="320" height="84" rx="5" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
-<text x="630" y="160" text-anchor="middle" font-size="13.5" fill="#2F5597" font-weight="700">Web server (Express, HTTPS port 3443)</text>
-<text x="630" y="184" text-anchor="middle" font-size="12.5" fill="#222">Pages, login, registration,</text>
-<text x="630" y="201" text-anchor="middle" font-size="12.5" fill="#222">file uploads, admin actions</text>
-
-<rect x="470" y="230" width="320" height="84" rx="5" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
-<text x="630" y="256" text-anchor="middle" font-size="13.5" fill="#2F5597" font-weight="700">Real-time messaging (Socket.IO)</text>
-<text x="630" y="280" text-anchor="middle" font-size="12.5" fill="#222">Messages, typing, online status,</text>
-<text x="630" y="297" text-anchor="middle" font-size="12.5" fill="#222">reactions, "Seen" — pushed instantly</text>
-
-<rect x="470" y="326" width="320" height="84" rx="5" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
-<text x="630" y="352" text-anchor="middle" font-size="13.5" fill="#2F5597" font-weight="700">Call signaling relay (WebRTC)</text>
-<text x="630" y="376" text-anchor="middle" font-size="12.5" fill="#222">Passes offer / answer / ICE between</text>
-<text x="630" y="393" text-anchor="middle" font-size="12.5" fill="#222">callers only — no audio, no STUN/TURN</text>
-
-<rect x="470" y="422" width="320" height="84" rx="5" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
-<text x="630" y="448" text-anchor="middle" font-size="13.5" fill="#2F5597" font-weight="700">Security layer</text>
-<text x="630" y="472" text-anchor="middle" font-size="12.5" fill="#222">JWT sessions, bcrypt passwords,</text>
-<text x="630" y="489" text-anchor="middle" font-size="12.5" fill="#222">AES-256-GCM, rate limiting, audit log</text>
-
-<rect x="470" y="518" width="320" height="84" rx="5" fill="#fff" stroke="#2F5597" stroke-width="1.2"/>
-<text x="630" y="544" text-anchor="middle" font-size="13.5" fill="#2F5597" font-weight="700">In-memory state</text>
-<text x="630" y="568" text-anchor="middle" font-size="12.5" fill="#222">Online users, call rooms,</text>
-<text x="630" y="585" text-anchor="middle" font-size="12.5" fill="#222">login-attempt counters</text>
-
-<!-- Storage -->
-<rect x="900" y="130" width="260" height="200" rx="6" fill="#fff" stroke="#2F5597" stroke-width="1.5"/>
-<path d="M900,158 V136 Q900,130 906,130 H1154 Q1160,130 1160,136 V158 Z" fill="#2F5597"/>
-<text x="1030" y="149" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">SQLite database</text>
-<text x="912" y="182" font-size="12.5" fill="#222">msukaip.db (WAL mode)</text>
-<text x="912" y="204" font-size="12.5" fill="#222">users, groups, group members,</text>
-<text x="912" y="222" font-size="12.5" fill="#222">messages, reactions, read receipts,</text>
-<text x="912" y="240" font-size="12.5" fill="#222">calls, audit logs, survey responses</text>
-<text x="912" y="268" font-size="12.5" fill="#222" font-weight="700">Message text stored encrypted</text>
-<text x="912" y="286" font-size="12.5" fill="#222" font-weight="700">(AES-256-GCM)</text>
-
-<rect x="900" y="400" width="260" height="140" rx="6" fill="#fff" stroke="#2F5597" stroke-width="1.5"/>
-<path d="M900,428 V406 Q900,400 906,400 H1154 Q1160,400 1160,406 V428 Z" fill="#2F5597"/>
-<text x="1030" y="419" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">Uploads folder</text>
-<text x="912" y="452" font-size="12.5" fill="#222">Files, images, voice messages</text>
-<text x="912" y="470" font-size="12.5" fill="#222" font-weight="700">Encrypted at rest (AES-256-GCM)</text>
-<text x="912" y="492" font-size="12.5" fill="#222">Opened only by members of</text>
-<text x="912" y="510" font-size="12.5" fill="#222">the chat they were sent in</text>
-
-<!-- Data connections (TCP, through the server) -->
-<polyline points="332,155 448,155" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#arr)" marker-start="url(#arr)"/>
-<polyline points="332,325 448,325" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#arr)" marker-start="url(#arr)"/>
-<polyline points="332,495 448,495" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#arr)" marker-start="url(#arr)"/>
-<polyline points="812,230 898,230" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#arr)" marker-start="url(#arr)"/>
-<polyline points="812,470 898,470" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#arr)" marker-start="url(#arr)"/>
-<text x="390" y="138" text-anchor="middle" font-size="11.5" fill="#666">HTTPS + WebSocket</text>
-<text x="390" y="183" text-anchor="middle" font-size="11.5" fill="#666">(TLS over TCP)</text>
-
-<!-- Voice (UDP, direct) -->
-<polyline points="80,185 50,185 50,515 78,515" fill="none" stroke="#B03030" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#red)" marker-start="url(#red)"/>
-<text transform="translate(38,385) rotate(-90)" text-anchor="middle" font-size="12" fill="#B03030" font-weight="700">Voice: device to device (SRTP over UDP)</text>
-
-<!-- Step badges: blue = message, red = call -->
-<circle cx="368" cy="155" r="11" fill="#2F5597"/><text x="368" y="159.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">1</text>
-<rect x="397" y="145" width="32" height="20" rx="10" fill="#B03030"/><text x="413" y="159" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">C1</text>
-<circle cx="492" cy="444" r="11" fill="#2F5597"/><text x="492" y="448.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">2</text>
-<circle cx="855" cy="230" r="11" fill="#2F5597"/><text x="855" y="234.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">3</text>
-<circle cx="390" cy="495" r="11" fill="#2F5597"/><text x="390" y="499.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">4</text>
-<rect x="476" y="338" width="32" height="20" rx="10" fill="#B03030"/><text x="492" y="352" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">C2</text>
-<rect x="34" y="205" width="32" height="20" rx="10" fill="#B03030"/><text x="50" y="219" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">C3</text>
-
-<!-- How it works -->
-<text x="40" y="690" font-size="15" fill="#2F5597" font-weight="700">How a message travels</text>
-<line x1="40" y1="698" x2="570" y2="698" stroke="#2F5597" stroke-width="1"/>
-<circle cx="52" cy="724" r="11" fill="#2F5597"/><text x="52" y="728.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">1</text>
-<text x="74" y="729" font-size="13" fill="#222">Device A sends the message over its secure WebSocket connection.</text>
-<circle cx="52" cy="762" r="11" fill="#2F5597"/><text x="52" y="766.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">2</text>
-<text x="74" y="767" font-size="13" fill="#222">The server checks the sender's login token (JWT) and</text>
-<text x="74" y="785" font-size="13" fill="#222">encrypts the text with AES-256-GCM.</text>
-<circle cx="52" cy="816" r="11" fill="#2F5597"/><text x="52" y="820.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">3</text>
-<text x="74" y="821" font-size="13" fill="#222">The encrypted message is saved in the SQLite database.</text>
-<circle cx="52" cy="854" r="11" fill="#2F5597"/><text x="52" y="858.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">4</text>
-<text x="74" y="859" font-size="13" fill="#222">The server pushes it instantly to Device B and to every</text>
-<text x="74" y="877" font-size="13" fill="#222">online member of the group.</text>
-
-<text x="630" y="690" font-size="15" fill="#B03030" font-weight="700">How a voice call connects</text>
-<line x1="630" y1="698" x2="1160" y2="698" stroke="#B03030" stroke-width="1"/>
-<rect x="630" y="714" width="32" height="20" rx="10" fill="#B03030"/><text x="646" y="728" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">C1</text>
-<text x="674" y="729" font-size="13" fill="#222">Device A rings Device B through the server.</text>
-<rect x="630" y="752" width="32" height="20" rx="10" fill="#B03030"/><text x="646" y="766" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">C2</text>
-<text x="674" y="767" font-size="13" fill="#222">The relay passes the call setup (offer, answer, ICE) between</text>
-<text x="674" y="785" font-size="13" fill="#222">the two devices. No STUN/TURN: both are on the same LAN.</text>
-<rect x="630" y="806" width="32" height="20" rx="10" fill="#B03030"/><text x="646" y="820" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">C3</text>
-<text x="674" y="821" font-size="13" fill="#222">The voice then flows directly between the two devices</text>
-<text x="674" y="839" font-size="13" fill="#222">(SRTP over UDP). Audio never passes through the server.</text>
-
-<!-- Legend -->
-<polyline points="40,922 100,922" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="110" y="926" font-size="12.5" fill="#222">Data over TCP (HTTPS / WebSocket), through the server</text>
-<polyline points="630,922 690,922" fill="none" stroke="#B03030" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#red)"/>
-<text x="700" y="926" font-size="12.5" fill="#222">Voice over UDP, device to device</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1200" height="900" fill="#fff"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker><marker id="red" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B03030"/></marker></defs>
+<rect x="14" y="14" width="1172" height="606" rx="12" fill="#FAFBFD" stroke="#888" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="30" y="40" text-anchor="start" font-size="14" fill="#666" font-weight="700">CICS Local Area Network — runs fully offline, no internet connection needed</text>
+<circle cx="94" cy="142.8" r="8.8" fill="#5A6E8C"/><path d="M78,171.6 Q78,154 94,154 Q110,154 110,171.6 Z" fill="#5A6E8C"/>
+<circle cx="146" cy="142.8" r="8.8" fill="#5A6E8C"/><path d="M130,171.6 Q130,154 146,154 Q162,154 162,171.6 Z" fill="#5A6E8C"/>
+<circle cx="120" cy="136" r="11" fill="#2B3A52"/><path d="M100,172 Q100,150 120,150 Q140,150 140,172 Z" fill="#2B3A52"/>
+<text x="120" y="205" text-anchor="middle" font-size="13" fill="#222" font-weight="700">Students &amp; Faculty</text>
+<text x="120" y="223" text-anchor="middle" font-size="12" fill="#555">browser: index.html</text>
+<circle cx="120" cy="326" r="11" fill="#2B3A52"/><path d="M100,362 Q100,340 120,340 Q140,340 140,362 Z" fill="#2B3A52"/>
+<path d="M142,336 l12,5 v8 q0,10 -12,15 q-12,-5 -12,-15 v-8 z" fill="#D9822B" stroke="#fff" stroke-width="1.5"/>
+<text x="120" y="395" text-anchor="middle" font-size="13" fill="#222" font-weight="700">Administrator</text>
+<text x="120" y="413" text-anchor="middle" font-size="12" fill="#555">browser: admin.html</text>
+<path d="M308.8,240.6 A14,14 0 0 1 331.2,240.6" fill="none" stroke="#2F5597" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M300.8,234.6 A24,24 0 0 1 339.2,234.6" fill="none" stroke="#2F5597" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M292.8,228.6 A34,34 0 0 1 347.2,228.6" fill="none" stroke="#2F5597" stroke-width="3.5" stroke-linecap="round"/>
+<rect x="288" y="255" width="64" height="18" rx="6" fill="#2F5597"/><circle cx="302" cy="264" r="2.5" fill="#7CFC8A"/><circle cx="311" cy="264" r="2.5" fill="#7CFC8A"/>
+<text x="320" y="300" text-anchor="middle" font-size="13" fill="#222" font-weight="700">Wi-Fi Access Point</text>
+<text x="320" y="318" text-anchor="middle" font-size="12" fill="#555">client isolation off</text>
+<polyline points="185,165 270,230" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<polyline points="185,335 270,270" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<polyline points="370,262 452,262" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<text x="411" y="248" text-anchor="middle" font-size="11" fill="#555">HTTPS +</text>
+<text x="411" y="290" text-anchor="middle" font-size="11" fill="#555">WebSocket</text>
+<rect x="455" y="58" width="370" height="412" rx="12" fill="#fff" stroke="#2F5597" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="470" y="70" width="60" height="22" rx="4" fill="#2B3A52"/><line x1="478" y1="78" x2="504" y2="78" stroke="#8796B0" stroke-width="2.5"/><line x1="478" y1="84" x2="504" y2="84" stroke="#8796B0" stroke-width="2.5"/><circle cx="520" cy="81" r="3.5" fill="#4CD964"/>
+<rect x="470" y="96" width="60" height="22" rx="4" fill="#2B3A52"/><line x1="478" y1="104" x2="504" y2="104" stroke="#8796B0" stroke-width="2.5"/><line x1="478" y1="110" x2="504" y2="110" stroke="#8796B0" stroke-width="2.5"/><circle cx="520" cy="107" r="3.5" fill="#4CD964"/>
+<text x="660" y="90" text-anchor="middle" font-size="16" fill="#222" font-weight="700">Local Server</text>
+<text x="660" y="110" text-anchor="middle" font-size="12" fill="#555">Node.js (server.js)</text>
+<rect x="468" y="140" width="165" height="150" rx="10" fill="#F4F7FC" stroke="#C9D6EC"/>
+<circle cx="550" cy="180" r="20" fill="none" stroke="#2F5597" stroke-width="3"/><ellipse cx="550" cy="180" rx="9" ry="20" fill="none" stroke="#2F5597" stroke-width="2.5"/><line x1="530" y1="180" x2="570" y2="180" stroke="#2F5597" stroke-width="2.5"/>
+<rect x="560" y="184" width="18" height="15" rx="3" fill="#D9822B"/><path d="M563,184 v-5 a6,6 0 0 1 12,0 v5" fill="none" stroke="#D9822B" stroke-width="3"/>
+<text x="550" y="230" text-anchor="middle" font-size="13.5" fill="#2F5597" font-weight="700">Web server</text>
+<text x="550" y="250" text-anchor="middle" font-size="12" fill="#222">Express, HTTPS 3443</text>
+<text x="550" y="267" text-anchor="middle" font-size="12" fill="#222">pages, login, uploads</text>
+<rect x="645" y="140" width="165" height="150" rx="10" fill="#F4F7FC" stroke="#C9D6EC"/>
+<path d="M703,162 h30 a6,6 0 0 1 6,6 v14 a6,6 0 0 1 -6,6 h-18 l-8,8 v-8 h-4 a6,6 0 0 1 -6,-6 v-14 a6,6 0 0 1 6,-6 z" fill="#2F5597"/><path d="M725,176 h22 a6,6 0 0 1 6,6 v12 a6,6 0 0 1 -6,6 h-2 v8 l-8,-8 h-12 a6,6 0 0 1 -6,-6 v-12 a6,6 0 0 1 6,-6 z" fill="#6E8FCF" stroke="#fff" stroke-width="2"/>
+<text x="727" y="230" text-anchor="middle" font-size="13.5" fill="#2F5597" font-weight="700">Real-time messaging</text>
+<text x="727" y="250" text-anchor="middle" font-size="12" fill="#222">Socket.IO: messages,</text>
+<text x="727" y="267" text-anchor="middle" font-size="12" fill="#222">typing, reactions, Seen</text>
+<rect x="468" y="305" width="165" height="150" rx="10" fill="#F4F7FC" stroke="#C9D6EC"/>
+<path d="M528,337 h36 m-9,-8 l9,8 l-9,8" fill="none" stroke="#B03030" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M572,355 h-36 m9,-8 l-9,8 l9,8" fill="none" stroke="#B03030" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="550" y="395" text-anchor="middle" font-size="13.5" fill="#2F5597" font-weight="700">Call signaling</text>
+<text x="550" y="415" text-anchor="middle" font-size="12" fill="#222">offer / answer / ICE</text>
+<text x="550" y="432" text-anchor="middle" font-size="12" fill="#222">relayed — no audio</text>
+<rect x="645" y="305" width="165" height="150" rx="10" fill="#F4F7FC" stroke="#C9D6EC"/>
+<path d="M727,323 l19,7 v12 q0,17 -19,25 q-19,-8 -19,-25 v-12 z" fill="#2E8B57"/><path d="M719,345 l6,6 l11,-12" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="727" y="395" text-anchor="middle" font-size="13.5" fill="#2F5597" font-weight="700">Security</text>
+<text x="727" y="415" text-anchor="middle" font-size="12" fill="#222">JWT, bcrypt, rate limit,</text>
+<text x="727" y="432" text-anchor="middle" font-size="12" fill="#222">AES-256-GCM, audit log</text>
+<rect x="885" y="58" width="285" height="200" rx="12" fill="#fff" stroke="#2E8B57" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1027.5" y="84" text-anchor="middle" font-size="15" fill="#222" font-weight="700">SQLite Database</text>
+<path d="M999,113 v44 a28,9 0 0 0 56,0 v-44" fill="#2F5597"/>
+<path d="M999,127 a28,9 0 0 0 56,0" fill="none" stroke="#fff" stroke-width="2.5"/>
+<path d="M999,142 a28,9 0 0 0 56,0" fill="none" stroke="#fff" stroke-width="2.5"/>
+<ellipse cx="1027" cy="113" rx="28" ry="9" fill="#5B7FC4"/>
+<text x="1027" y="192" text-anchor="middle" font-size="12" fill="#222">msukaip.db (WAL mode)</text>
+<text x="1027" y="210" text-anchor="middle" font-size="12" fill="#222">users, groups, messages, calls,</text>
+<text x="1027" y="227" text-anchor="middle" font-size="12" fill="#222">audit logs, survey responses</text>
+<text x="1027" y="246" text-anchor="middle" font-size="12" fill="#222" font-weight="700">message text encrypted</text>
+<rect x="885" y="285" width="285" height="185" rx="12" fill="#fff" stroke="#D9822B" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1027.5" y="311" text-anchor="middle" font-size="15" fill="#222" font-weight="700">Uploads Folder</text>
+<path d="M997,334 h20 l6,7 h34 v33 h-60 z" fill="#D9822B"/><rect x="997" y="346" width="60" height="28" rx="3" fill="#F0A85A"/><rect x="1021" y="354" width="12" height="10" rx="2" fill="#fff"/><path d="M1023,354 v-3 a4,4 0 0 1 8,0 v3" fill="none" stroke="#fff" stroke-width="2"/>
+<text x="1027" y="405" text-anchor="middle" font-size="12" fill="#222">files, images, voice messages</text>
+<text x="1027" y="424" text-anchor="middle" font-size="12" fill="#222" font-weight="700">encrypted at rest (AES-256-GCM)</text>
+<text x="1027" y="443" text-anchor="middle" font-size="12" fill="#222">opened only by chat members</text>
+<polyline points="825,160 883,160" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<polyline points="825,380 883,380" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<rect x="34" y="490" width="1136" height="115" rx="10" fill="#FDF4F4" stroke="#B03030" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="54" y="515" text-anchor="start" font-size="14" fill="#B03030" font-weight="700">Voice call</text>
+<rect x="116" y="536" width="28" height="48" rx="5" fill="#2B3A52"/><rect x="120" y="542" width="20" height="32" rx="2" fill="#9DB4E0"/><circle cx="130" cy="579" r="2.5" fill="#9DB4E0"/>
+<text x="130" y="598" text-anchor="middle" font-size="12" fill="#222">Caller</text>
+<path d="M318.8,545.6 A14,14 0 0 1 341.2,545.6" fill="none" stroke="#7A8CA8" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M310.8,539.6 A24,24 0 0 1 349.2,539.6" fill="none" stroke="#7A8CA8" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M302.8,533.6 A34,34 0 0 1 357.2,533.6" fill="none" stroke="#7A8CA8" stroke-width="3.5" stroke-linecap="round"/>
+<rect x="298" y="560" width="64" height="18" rx="6" fill="#7A8CA8"/><circle cx="312" cy="569" r="2.5" fill="#7CFC8A"/><circle cx="321" cy="569" r="2.5" fill="#7CFC8A"/>
+<text x="330" y="598" text-anchor="middle" font-size="12" fill="#222">same access point</text>
+<rect x="516" y="536" width="28" height="48" rx="5" fill="#2B3A52"/><rect x="520" y="542" width="20" height="32" rx="2" fill="#9DB4E0"/><circle cx="530" cy="579" r="2.5" fill="#9DB4E0"/>
+<text x="530" y="598" text-anchor="middle" font-size="12" fill="#222">Receiver</text>
+<polyline points="150,560 290,560" fill="none" stroke="#B03030" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#red)" marker-start="url(#red)"/>
+<polyline points="370,560 510,560" fill="none" stroke="#B03030" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#red)" marker-start="url(#red)"/>
+<text x="600" y="552" text-anchor="start" font-size="13" fill="#222">Audio flows device → access point → device (WebRTC, SRTP over UDP).</text>
+<text x="600" y="572" text-anchor="start" font-size="13" fill="#222">It never passes through the server; the server only relays the call setup.</text>
+<rect x="400" y="257" width="22" height="22" rx="11" fill="#2F5597"/>
+<text x="411" y="272.5" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">1</text>
+<rect x="734" y="307" width="22" height="22" rx="11" fill="#2F5597"/>
+<text x="745" y="322.5" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">2</text>
+<rect x="843" y="149" width="22" height="22" rx="11" fill="#2F5597"/>
+<text x="854" y="164.5" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">3</text>
+<rect x="217" y="188" width="22" height="22" rx="11" fill="#2F5597"/>
+<text x="228" y="203.5" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">4</text>
+<rect x="495" y="307" width="30" height="22" rx="11" fill="#B03030"/>
+<text x="510" y="322.5" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">C1</text>
+<rect x="205" y="534" width="30" height="22" rx="11" fill="#B03030"/>
+<text x="220" y="549.5" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">C2</text>
+<text x="40" y="660" text-anchor="start" font-size="15" fill="#2F5597" font-weight="700">How a message travels</text>
+<line x1="40" y1="668" x2="570" y2="668" stroke="#2F5597"/>
+<rect x="41" y="683" width="22" height="22" rx="11" fill="#2F5597"/>
+<text x="52" y="698.5" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">1</text>
+<text x="74" y="698" text-anchor="start" font-size="13" fill="#222">A device sends the message over its secure WebSocket connection.</text>
+<rect x="41" y="721" width="22" height="22" rx="11" fill="#2F5597"/>
+<text x="52" y="736.5" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">2</text>
+<text x="74" y="736" text-anchor="start" font-size="13" fill="#222">The server checks the login token (JWT) and encrypts the text</text>
+<text x="74" y="754" text-anchor="start" font-size="13" fill="#222">with AES-256-GCM.</text>
+<rect x="41" y="777" width="22" height="22" rx="11" fill="#2F5597"/>
+<text x="52" y="792.5" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">3</text>
+<text x="74" y="792" text-anchor="start" font-size="13" fill="#222">The encrypted message is saved in the SQLite database.</text>
+<rect x="41" y="815" width="22" height="22" rx="11" fill="#2F5597"/>
+<text x="52" y="830.5" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">4</text>
+<text x="74" y="830" text-anchor="start" font-size="13" fill="#222">The server pushes it instantly to the receiver and to every</text>
+<text x="74" y="848" text-anchor="start" font-size="13" fill="#222">online member of the group.</text>
+<text x="630" y="660" text-anchor="start" font-size="15" fill="#B03030" font-weight="700">How a voice call connects</text>
+<line x1="630" y1="668" x2="1160" y2="668" stroke="#B03030"/>
+<rect x="627" y="683" width="30" height="22" rx="11" fill="#B03030"/>
+<text x="642" y="698.5" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">C1</text>
+<text x="664" y="698" text-anchor="start" font-size="13" fill="#222">The caller rings the receiver through the server, which relays</text>
+<text x="664" y="716" text-anchor="start" font-size="13" fill="#222">the call setup (offer, answer, ICE). No STUN/TURN is used.</text>
+<rect x="627" y="739" width="30" height="22" rx="11" fill="#B03030"/>
+<text x="642" y="754.5" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">C2</text>
+<text x="664" y="754" text-anchor="start" font-size="13" fill="#222">The voice then flows directly between the two devices</text>
+<text x="664" y="772" text-anchor="start" font-size="13" fill="#222">through the access point, never through the server.</text>
+<text x="40" y="885" text-anchor="start" font-size="12" fill="#555">Solid arrows: data over TCP through the server  ·  Red dashed arrows: voice over UDP, device to device</text>
 </svg>
