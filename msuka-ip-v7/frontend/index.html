@@ -1545,7 +1545,8 @@ html:not(:has(#auth-screen[style*="none"])){background:#2A0005;}
 #app-dialog{z-index:600;}
 #app-dialog .modal{max-width:380px;}
 #app-dialog-msg{white-space:pre-line;}
-#app-dialog .btn-confirm.danger{background:var(--primary);}
+#app-dialog .btn-confirm.danger{background:var(--primary);color:var(--white);}
+#app-dialog .btn-confirm.danger:hover{background:var(--primary-dark);color:var(--white);}
 /* In-app image viewer (B3): opens on the page instead of a new tab. */
 #img-viewer{display:none;position:fixed;inset:0;z-index:650;background:rgba(0,0,0,.88);align-items:center;justify-content:center;padding:16px;}
 #img-viewer.open{display:flex;}
