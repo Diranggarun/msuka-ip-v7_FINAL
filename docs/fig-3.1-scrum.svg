@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="800" viewBox="0 0 1000 800" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1000" height="800" fill="#fff"/>
+<defs><marker id="arr-2F5597" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2F5597"/></marker><marker id="arr-2E8B57" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2E8B57"/></marker><marker id="arr-D9822B" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D9822B"/></marker><marker id="arr-B03030" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B03030"/></marker></defs>
+<text x="500" y="42" text-anchor="middle" font-size="22" fill="#222" font-weight="700">Scrum Agile Method used to develop MSUkaIP</text>
+<path d="M673.7,260.2 A250,250 0 0 1 740.3,371.1" fill="none" stroke="#2E8B57" stroke-width="5" marker-end="url(#arr-2E8B57)"/>
+<path d="M740.3,508.9 A250,250 0 0 1 673.7,619.8" fill="none" stroke="#D9822B" stroke-width="5" marker-end="url(#arr-D9822B)"/>
+<path d="M326.3,619.8 A250,250 0 0 1 259.7,508.9" fill="none" stroke="#B03030" stroke-width="5" marker-end="url(#arr-B03030)"/>
+<path d="M259.7,371.1 A250,250 0 0 1 326.3,260.2" fill="none" stroke="#2F5597" stroke-width="5" marker-end="url(#arr-2F5597)"/>
+<circle cx="500" cy="440" r="118" fill="#F7F7F7" stroke="#ccc" stroke-width="1.5"/>
+<text x="500" y="418" text-anchor="middle" font-size="34" fill="#721922" font-weight="700">SCRUM</text>
+<text x="500" y="456" text-anchor="middle" font-size="17" fill="#555" font-weight="700">METHODOLOGY</text>
+<text x="500" y="488" text-anchor="middle" font-size="13" fill="#777">repeat each sprint</text>
+<rect x="350" y="128" width="300" height="124" rx="12" fill="#fff" stroke="#2E8B57" stroke-width="2.2"/>
+<rect x="350" y="128" width="300" height="38" rx="12" fill="#2E8B57"/>
+<rect x="350" y="154" width="300" height="12" fill="#2E8B57"/>
+<circle cx="350" cy="128" r="19" fill="#fff" stroke="#2E8B57" stroke-width="2.2"/>
+<text x="350" y="134" text-anchor="middle" font-size="18" fill="#2E8B57" font-weight="700">1</text>
+<text x="500" y="153" text-anchor="middle" font-size="16" fill="#fff" font-weight="700">Product Backlog</text>
+<text x="500" y="192" text-anchor="middle" font-size="13" fill="#222">All MSUkaIP features, ranked</text>
+<text x="500" y="210" text-anchor="middle" font-size="13" fill="#222">Mandatory first: login, messaging,</text>
+<text x="500" y="228" text-anchor="middle" font-size="13" fill="#222">voice calls, file sharing, admin</text>
+<rect x="640" y="378" width="300" height="124" rx="12" fill="#fff" stroke="#D9822B" stroke-width="2.2"/>
+<rect x="640" y="378" width="300" height="38" rx="12" fill="#D9822B"/>
+<rect x="640" y="404" width="300" height="12" fill="#D9822B"/>
+<circle cx="640" cy="378" r="19" fill="#fff" stroke="#D9822B" stroke-width="2.2"/>
+<text x="640" y="384" text-anchor="middle" font-size="18" fill="#D9822B" font-weight="700">2</text>
+<text x="790" y="403" text-anchor="middle" font-size="16" fill="#fff" font-weight="700">Sprint Backlog</text>
+<text x="790" y="442" text-anchor="middle" font-size="13" fill="#222">Features picked for this sprint</text>
+<text x="790" y="460" text-anchor="middle" font-size="13" fill="#222">and split into tasks, e.g. the</text>
+<text x="790" y="478" text-anchor="middle" font-size="13" fill="#222">VoIP module on its own</text>
+<rect x="350" y="628" width="300" height="124" rx="12" fill="#fff" stroke="#B03030" stroke-width="2.2"/>
+<rect x="350" y="628" width="300" height="38" rx="12" fill="#B03030"/>
+<rect x="350" y="654" width="300" height="12" fill="#B03030"/>
+<circle cx="350" cy="628" r="19" fill="#fff" stroke="#B03030" stroke-width="2.2"/>
+<text x="350" y="634" text-anchor="middle" font-size="18" fill="#B03030" font-weight="700">3</text>
+<text x="500" y="653" text-anchor="middle" font-size="16" fill="#fff" font-weight="700">Sprint</text>
+<text x="500" y="692" text-anchor="middle" font-size="13" fill="#222">Build and test the chosen</text>
+<text x="500" y="710" text-anchor="middle" font-size="13" fill="#222">features; short stand-ups</text>
+<text x="500" y="728" text-anchor="middle" font-size="13" fill="#222">to track progress and blockers</text>
+<rect x="60" y="378" width="300" height="124" rx="12" fill="#fff" stroke="#2F5597" stroke-width="2.2"/>
+<rect x="60" y="378" width="300" height="38" rx="12" fill="#2F5597"/>
+<rect x="60" y="404" width="300" height="12" fill="#2F5597"/>
+<circle cx="60" cy="378" r="19" fill="#fff" stroke="#2F5597" stroke-width="2.2"/>
+<text x="60" y="384" text-anchor="middle" font-size="18" fill="#2F5597" font-weight="700">4</text>
+<text x="210" y="403" text-anchor="middle" font-size="16" fill="#fff" font-weight="700">Sprint Review &amp; Release</text>
+<text x="210" y="442" text-anchor="middle" font-size="13" fill="#222">Show the working increment</text>
+<text x="210" y="460" text-anchor="middle" font-size="13" fill="#222">to respondents; feedback goes</text>
+<text x="210" y="478" text-anchor="middle" font-size="13" fill="#222">back into the Product Backlog</text>
+</svg>

@@ -1087,7 +1087,9 @@ its network cable by a PoE injector placed between it and the router.
 
 ![Figure 4.2 Round 2 setup: the server laptop, the Tenda F6 router and the TP-Link EAP110-Outdoor access point](photos/round2-setup.jpg)
 
-![Figure 4.3 The PoE injector feeding power and data to the EAP110 access point](photos/round2-poe-ap.jpg)
+![Figure 4.3 Close-up of the Round 2 equipment: the router, the access point and the server laptop on the test bench](photos/round2-closeup.jpg)
+
+![Figure 4.4 The PoE injector feeding power and data to the EAP110 access point](photos/round2-poe-ap.jpg)
 
 The test was conducted on 3 December 2026. Three phones joined the access point
 (192.168.0.103, .104 and .105) and opened the system at
@@ -1112,7 +1114,7 @@ testers' recollection.
 | Calls | One-to-one voice calls between phones | 3 answered calls (Table 4.3) | Pass |
 | Admin | Open user list, pending queue, audit log, login monitor and survey results | Each view logged | Pass |
 
-![Figure 4.4 Round 2 in progress: phones connected to the dedicated network, with the administrator dashboard open on the server laptop](photos/round2-team-test.jpg)
+![Figure 4.5 Round 2 in progress: phones connected to the dedicated network, with the administrator dashboard open on the server laptop](photos/round2-team-test.jpg)
 
 Call quality was measured by the system itself from the WebRTC connection
 statistics of each call.
@@ -1241,17 +1243,20 @@ the system as a user would encounter it.
 | API | Registration and authentication | Pass |
 | API | Authorization and security guards | Pass |
 | API | Account lifecycle | Pass |
-| API | File upload | ‹FILL› |
-| API | Security headers | ‹FILL› |
+| API | File upload | Pass |
+| API | Security headers | Pass |
 | Evaluation form | Rendering, validation and submission | Pass |
-| Mobile layout | Small-screen layout regressions | ‹FILL› |
-| Voice call | WebRTC call between two browser sessions | ‹FILL› |
-| Landing page | Connection tutorial page | ‹FILL› |
-| Feedback fixes | Changes made in response to respondent comments | ‹FILL› |
-| Smoke | Reachability, notifications, survey persistence | ‹FILL› |
+| Mobile layout | Small-screen layout regressions | Pass |
+| Voice call | WebRTC call between two browser sessions | Pass |
+| Landing page | Connection tutorial page | Pass |
+| Feedback fixes | Changes made in response to respondent comments | Pass |
+| Smoke | Reachability, notifications, survey persistence | Pass |
 
-A total of **‹FILL: total› automated tests passed** across both browsers on
-‹FILL: date of the final run›. Static analysis with ESLint reported no errors
+Of the 306 automated tests, **304 passed** across both browsers on 4 December
+2026, and none failed. The remaining two were skipped by design because they
+apply to one browser only: Firefox has no mobile-device emulation, and the
+drag-and-drop test is reliable only in Chromium. Three tests passed on their
+automatic retry rather than on the first attempt. Static analysis with ESLint reported no errors
 across the server code and the inline scripts of all four front-end pages.
 
 One known intermittent failure is documented: radio-button selection on the
@@ -1609,7 +1614,8 @@ The main findings are:
      control on group conversations and a stored cross-site scripting vector
      through display names — and verified resistance to SQL injection,
      brute-force authentication, and path traversal.
-   - ‹FILL: total› automated tests passed across two browser engines.
+   - 304 of 306 automated tests passed across two browser engines, with none
+     failing; the other two are single-browser tests skipped by design.
 2. **Beta testing.** Eighteen respondents rated the system with an
    overall weighted mean of 4.38 (Agree). Usability was rated highest (4.62,
    Strongly Agree) and performance lowest (4.23, Agree). Voice messages were the
