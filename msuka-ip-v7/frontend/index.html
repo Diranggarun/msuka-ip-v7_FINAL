@@ -1019,7 +1019,7 @@ html:not(:has(#auth-screen[style*="none"])){background:#2A0005;}
 /* RIGHT PANEL — the cream "paper" reading surface. */
 .right-panel{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--paper);}
 #empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text-light);background:var(--paper);}
-.empty-logo{width:min(320px,80%);height:auto;opacity:.9;margin-bottom:1.2rem;}
+.empty-logo{height:160px;width:auto;max-width:80%;opacity:.9;margin-bottom:1.2rem;}
 #empty-state h3{font-size:1.1rem;color:var(--maroon);font-weight:700;margin-bottom:.4rem;font-family:'Cinzel',serif;}
 #empty-state p{font-size:.85rem;color:var(--text-light);}
 
@@ -1637,7 +1637,7 @@ html:not(:has(#auth-screen[style*="none"])){background:#2A0005;}
 /* The header now sits ON the parchment instead of a maroon band: seal in a gold
    ring, a vertical hairline, then the title in Cinzel maroon. */
 .agree-head{display:flex;align-items:center;gap:22px;padding:26px 30px 0;flex-shrink:0;}
-.agree-logo{width:210px;height:auto;flex-shrink:0;}
+.agree-logo{height:150px;width:auto;flex-shrink:0;}
 .agree-head-rule{width:1px;align-self:stretch;margin:10px 0;background:linear-gradient(180deg,transparent,var(--gray-200) 20%,var(--gray-200) 80%,transparent);}
 .agree-head h3{font-family:'Cinzel',serif;font-size:clamp(1.25rem,3.2vw,1.7rem);font-weight:700;color:var(--maroon-dark);letter-spacing:.01em;margin:0;line-height:1.15;}
 .agree-head p{font-size:.9rem;color:var(--text-mid);margin:6px 0 0;letter-spacing:.02em;}
@@ -1688,7 +1688,7 @@ html:not(:has(#auth-screen[style*="none"])){background:#2A0005;}
 @media (max-width:560px){
   .agree-head{flex-direction:column;text-align:center;gap:12px;padding:20px 18px 0;}
   .agree-head-rule{display:none;}
-  .agree-logo{width:180px;}
+  .agree-logo{height:120px;}
   .agree-body,.agree-orn,.agree-actions,.agree-foot{padding-left:18px;padding-right:18px;}
   .agree-consent{margin-left:18px;margin-right:18px;padding:13px 15px;}
   .agree-clause{gap:13px;padding:14px;}
@@ -2222,7 +2222,7 @@ html:not(:has(#auth-screen[style*="none"])){background:#2A0005;}
 
   <div class="right-panel center-panel">
     <div id="empty-state">
-      <img src="/msukaip-logo-on-light.webp" class="empty-logo" alt="MSUkaIP"/>
+      <img src="/msukaip-sticker-on-light.webp" class="empty-logo" alt="MSUkaIP"/>
       <h3>Welcome to MSUkaIP</h3>
       <p>Select a conversation to start messaging</p>
     </div>
@@ -2291,7 +2291,7 @@ html:not(:has(#auth-screen[style*="none"])){background:#2A0005;}
 <div id="agree-overlay" role="dialog" aria-modal="true" aria-labelledby="agree-title">
   <div class="agree-card">
     <div class="agree-head">
-      <img class="agree-logo" src="/msukaip-logo-on-light.webp" alt="MSUkaIP"/>
+      <img class="agree-logo" src="/msukaip-sticker-on-light.webp" alt="MSUkaIP"/>
       <div class="agree-head-rule"></div>
       <div>
         <h3 id="agree-title">Terms of Use &amp; Data Privacy</h3>

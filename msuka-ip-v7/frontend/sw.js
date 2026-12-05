@@ -5,7 +5,7 @@
 //
 // Bump CACHE_VERSION whenever a file in SHELL changes: the new worker then
 // downloads a fresh copy and the 'activate' step deletes the old cache.
-const CACHE_VERSION = 'msukaip-shell-v1';
+const CACHE_VERSION = 'msukaip-shell-v2';
 
 // Exactly the static files index.html and landing.html load. Nothing else is
 // ever served from the cache (see the fetch handler).
@@ -19,7 +19,7 @@ const SHELL = [
   '/fonts/XRXV3I6Li01BKofIOuaBXso.woff2',
   '/vendor/qrcode-generator.js',
   '/tab-icon-64.png', '/tab-icon-192.png', '/icon-180.png', '/icon-192.png', '/icon-512.png',
-  '/msukaip-logo-on-light.webp', '/msukaip-logo-on-maroon.webp', '/msukaip-sticker-on-maroon.webp',
+  '/msukaip-sticker-on-light.webp', '/msukaip-sticker-on-maroon.webp',
   '/msukaip-torch-on-maroon.webp', '/msu-seal.png', '/msu-seal-lines-340.png', '/cics-mark.webp',
   '/hero-emblem.webp', '/nav-okir.png', '/login-okir.png', '/header-pattern.png', '/list-header-pattern.png',
 ];
